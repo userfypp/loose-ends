@@ -20,6 +20,9 @@ import problems.rivera_kth_roots.lean.main
 #print axioms Erdos835.symmetry_order_five
 #print axioms Erdos835.sts_involution_one_fixed
 #print axioms Erdos835.involution_fixed_points
+#print axioms Erdos835.invariant_blocks_modEq
+#print axioms Erdos835.no_symmetry_order_eleven
+#print axioms Erdos835.no_symmetry_order_thirteen
 #print axioms Txgraffiti3.main
 #print axioms Txgraffiti3.exists_regular_counterexample
 #print axioms Txgraffiti3.not_statement
