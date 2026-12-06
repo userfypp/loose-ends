@@ -26,7 +26,7 @@ The same two cases were found independently, a day earlier, in [formal-conjectur
 | `involution.lean` | Section 10 of the notes: Proposition 10.3 (reverse Steiner triple systems) and Corollary 10.4 |
 | `prime_order.lean` | Theorem 6.1(3) of the notes; no symmetry of order 11 or 13 at k = 16 (part of Corollary 6.2) |
 | `color_fixing.lean` | Section 2 of the notes: permutations that preserve every color class; trivial at k = 16 |
-| `fixed_bound.lean` | A symmetry g ≠ 1 fixes at most k points (exactly k only if k = q or 2q, q prime); at most 15 at k = 16 and 17 at k = 18 |
+| `fixed_bound.lean` | A symmetry g ≠ 1 fixes at most k points (exactly k only if k = q or 2q, q prime); at most 15 at k = 16 and 17 at k = 18; prime orders > k+1 are impossible; at k = 16 the prime orders are among 2, 3, 5, 7, 17 |
 | `pair_count.lean` | Section 12 of the notes: block counts relative to an involution; Corollary 12.2 for k = 18, 22, 30, 46; Proposition 12.3 and Corollary 12.4 (k = 18) |
 | `main.lean` | the main theorem and the cases k = 10 and k = 12 |
 
@@ -38,7 +38,7 @@ The same two cases were found independently, a day earlier, in [formal-conjectur
 
 `color_fixing.lean` checks Section 2 of the notes. `color_fixing_prime`: if a permutation g ≠ 1 of the points with g^q = 1, q prime, preserves every color class of a coloring with property k (k ≥ 2), then g has no fixed point, q ∣ k and q ∣ k/q + 1. `color_fixing_k16`: for a coloring with property 16, every permutation of the points that preserves every color class is the identity.
 
-`fixed_bound.lean` applies Section 14 to a power of prime order: a symmetry g ≠ 1 of a coloring with property k fixes at most k points, and exactly k only if k = q or k = 2q for a prime q (`fixed_points_le`). Hence at most 15 fixed points at k = 16 and at most 17 at k = 18 (`fixed_points_le_k16`, `fixed_points_le_k18`), as in Corollary 6.2 and Proposition 11.1(1).
+`fixed_bound.lean` applies Section 14 to a power of prime order: a symmetry g ≠ 1 of a coloring with property k fixes at most k points, and exactly k only if k = q or k = 2q for a prime q (`fixed_points_le`). Hence at most 15 fixed points at k = 16 and at most 17 at k = 18 (`fixed_points_le_k16`, `fixed_points_le_k18`), as in Corollary 6.2 and Proposition 11.1(1). `no_symmetry_large_prime`: a symmetry of prime order q > k + 1 acts trivially on colors, so it is trivial by Proposition 2. With the orders 11 and 13 this gives `prime_order_k16`: at k = 16 a nontrivial symmetry of prime order q has q ∈ {2, 3, 5, 7, 17}, the prime orders of Corollary 6.2.
 
 `pair_count.lean` checks Corollary 12.2 of the notes for k = 18, 22, 30 and 46 (`no_involution_two_fixed_k18`, …): no involutory symmetry of a coloring with property k has exactly two fixed points. The proof is a new double count with weights, an alternative to the generating-function proof of Proposition 12.1. `two_fixed_count` is the general identity. For each k, the weights come from `scripts/pair_weights.py` and Lean checks them. `matching_identity` is Proposition 12.3 in the same form, and `fpf_involution_fixed_colors_k18` is Corollary 12.4 at k = 18: a fixed-point-free involutory symmetry fixes at least 3 colors. `involution_fpf_k18`: every involutory symmetry g ≠ 1 at k = 18 is fixed-point-free (Corollary 10.4 and Section 14 combined).
 

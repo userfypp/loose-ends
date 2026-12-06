@@ -10,6 +10,8 @@ public import problems.erdos_0835.lean.color_fixing
   points, and if it fixes exactly `k` points then `k = q` or `k = 2q` for a prime `q`.
 * `fixed_points_le_k16`, `fixed_points_le_k18`: at most 15, resp. 17, fixed points
   (Corollary 6.2 and Proposition 11.1(1) of the notes).
+* `no_symmetry_large_prime`: a symmetry of prime order `q > k + 1` is trivial.
+* `prime_order_k16`: at `k = 16` the prime orders of symmetries are among 2, 3, 5, 7, 17.
 
 The proof applies Section 14 (`fixed_points_steiner`) to a power of prime order.
 -/
@@ -73,6 +75,55 @@ theorem fixed_points_le_prime (hα : Fintype.card α = 2 * k) (hκ : Fintype.car
     have h1 := (fixed_points_steiner hα hκ hinj hsym hI hInf (s := k - q) (by omega)
       (by omega) (by omega)).1
     omega
+
+/-- A symmetry of prime order `q > k + 1` fixes every color, so it is trivial
+(Proposition 2). -/
+theorem no_symmetry_large_prime (hα : Fintype.card α = 2 * k) (hκ : Fintype.card κ = k + 1)
+    (hk : 2 ≤ k) (hinj : ExtInj col k) (hsym : IsSymm col k g γ) {q : ℕ} (hq : q.Prime)
+    (hqk : k + 1 < q) (hg : g ^ q = 1) : g = 1 := by
+  -- γ^[q] fixes every color, since every color occurs
+  have hγq : ∀ i, γ^[q] i = i := by
+    intro i
+    obtain ⟨W, hW⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset α))
+      (n := k - 1) (by rw [Finset.card_univ, hα]; omega)
+    obtain ⟨y, hyW, hyi⟩ := ext_surj hα hκ hinj (W := W) (by omega) i
+    have h := isSymm_pow hsym q (insert y W) (by rw [Finset.card_insert_of_notMem hyW]; omega)
+    rw [hg, hyi] at h
+    rw [← h, ← hyi]
+    congr 1
+    ext x; simp [Equiv.Perm.one_def]
+  have hq1 : 1 ≤ q := hq.one_lt.le
+  let γp : Equiv.Perm κ :=
+    { toFun := γ
+      invFun := γ^[q - 1]
+      left_inv := fun i => by
+        show γ^[q - 1] (γ i) = i
+        rw [← Function.iterate_succ_apply γ (q - 1) i, Nat.succ_eq_add_one,
+          Nat.sub_add_cancel hq1, hγq]
+      right_inv := fun i => by
+        show γ (γ^[q - 1] i) = i
+        rw [← Function.iterate_succ_apply' γ (q - 1) i, Nat.succ_eq_add_one,
+          Nat.sub_add_cancel hq1, hγq] }
+  have hγp : γp ^ q = 1 := by
+    ext i
+    rw [Equiv.Perm.coe_pow]
+    exact hγq i
+  obtain ⟨n, hn⟩ := card_support_eq_mul hq hγp
+  have hle : γp.support.card ≤ k + 1 := hκ ▸ Finset.card_le_univ _
+  have hn0 : n = 0 := by
+    by_contra h
+    have : q ≤ n * q := Nat.le_mul_of_pos_left q (Nat.pos_of_ne_zero h)
+    omega
+  rw [hn0, zero_mul, Finset.card_eq_zero, Equiv.Perm.support_eq_empty_iff] at hn
+  have hγid : ∀ i, γ i = i := fun i => by
+    have := congrArg (fun p : Equiv.Perm κ => p i) hn
+    exact this
+  by_contra hg1
+  have hfix : ∀ A : Finset α, A.card = k → col (A.map g.toEmbedding) = col A := fun A hA => by
+    rw [hsym A hA, hγid]
+  obtain ⟨-, hqk', -⟩ := color_fixing_prime hα hκ hk hinj hfix hq hg hg1
+  have := Nat.le_of_dvd (by omega) hqk'
+  omega
 
 end General
 
@@ -141,5 +192,23 @@ theorem fixed_points_le_k18
   · exact absurd (h18 ▸ hq) (by norm_num)
   · have : q = 9 := by omega
     exact absurd (this ▸ hq) (by norm_num)
+
+/-- **Corollary 6.2, prime orders.** A symmetry `g ≠ 1` of prime order `q` of a coloring with
+`P(16)` has `q ∈ {2, 3, 5, 7, 17}`. -/
+theorem prime_order_k16
+    (c : {s : Finset (Fin (2 * 16)) // s.card = 16} → Fin (16 + 1))
+    (hc : ∀ A : Finset (Fin (2 * 16)), A.card = 16 + 1 →
+      (Finset.image c {s : {s : Finset (Fin (2 * 16)) // s.card = 16} | s.val ⊂ A}) =
+        (Finset.univ : Finset (Fin (16 + 1))))
+    (g : Equiv.Perm (Fin (2 * 16))) (γ : Fin (16 + 1) → Fin (16 + 1))
+    (hsym : IsSymm (colExt c) 16 g γ) {q : ℕ} (hq : q.Prime) (hg : g ^ q = 1) (hg1 : g ≠ 1) :
+    q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 17 := by
+  by_cases hbig : 16 + 1 < q
+  · exact absurd (no_symmetry_large_prime (Fintype.card_fin _) (Fintype.card_fin _) (by norm_num)
+      (extInj_of_property hc) hsym hq hbig hg) hg1
+  · have h11 : q ≠ 11 := fun h => hg1 (no_symmetry_order_eleven c hc g γ hsym (h ▸ hg))
+    have h13 : q ≠ 13 := fun h => hg1 (no_symmetry_order_thirteen c hc g γ hsym (h ▸ hg))
+    have hq2 := hq.two_le
+    interval_cases q <;> first | omega | (exfalso; norm_num at hq)
 
 end Erdos835

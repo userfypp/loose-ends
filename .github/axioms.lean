@@ -36,6 +36,8 @@ import problems.rivera_kth_roots.lean.main
 #print axioms Erdos835.fixed_points_le
 #print axioms Erdos835.fixed_points_le_k16
 #print axioms Erdos835.fixed_points_le_k18
+#print axioms Erdos835.no_symmetry_large_prime
+#print axioms Erdos835.prime_order_k16
 #print axioms Txgraffiti3.main
 #print axioms Txgraffiti3.exists_regular_counterexample
 #print axioms Txgraffiti3.not_statement
