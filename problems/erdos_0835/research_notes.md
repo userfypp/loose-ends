@@ -264,6 +264,8 @@ So d ∈ {1, 3}. For d = 3 the type of u is the one stated.
 
 Hence Ω = O and P ⊴ G, so G = N_G(P). ∎
 
+*Lean.* `Erdos835.involution_fpf_k18` in `lean/pair_count.lean` checks the first sentence of (1) for involutions: every involutory symmetry g ≠ 1 at k = 18 is fixed-point-free. Two to sixteen fixed points are excluded by Corollary 10.4 (`involution_fixed_points`). Seventeen or more are excluded by Section 14 (`fixed_points_steiner`): with one transposition and s = 16 it forces 32 fixed points, and then two transpositions with s = 14 force 28. With `fpf_involution_fixed_colors_k18`, such an involution also fixes at least 3 colors.
+
 `scripts/k18_symmetry.py` recomputes the table and the possible multiplier orders d. The computation gives d ∈ {1, 2} at k = 16, matching Corollary 6.3, and d ∈ {1, 3} at k = 18. Without Corollary 10.4, d = 2 reappears at k = 18. The script also checks the Sylow counts.
 
 **The Frobenius case.** Suppose G ⊇ ℤ_19 ⋊ ⟨u⟩ with u of order 3. Write F as five 3-cycles of u and its two fixed points. Derive at the G-invariant 14-set D made of four of the 3-cycles and the two fixed points. Since u fixes one color, the derived large set gives an SQS(22) S_0 on ℤ/19 ∪ C, where C = {∞_0, ∞_1, ∞_2} is the fifth 3-cycle. S_0 meets every ℤ/19-orbit of 4-sets exactly once and is invariant under x ↦ 7x, ∞_0 → ∞_1 → ∞_2 → ∞_0. This is the analogue of Theorem 7.3; one level down, the corresponding LSTS(21) exists (Section 9).

@@ -32,6 +32,7 @@ import problems.rivera_kth_roots.lean.main
 #print axioms Erdos835.no_involution_two_fixed_k46
 #print axioms Erdos835.matching_identity
 #print axioms Erdos835.fpf_involution_fixed_colors_k18
+#print axioms Erdos835.involution_fpf_k18
 #print axioms Txgraffiti3.main
 #print axioms Txgraffiti3.exists_regular_counterexample
 #print axioms Txgraffiti3.not_statement

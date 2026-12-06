@@ -1173,4 +1173,54 @@ theorem no_involution_two_fixed_k46
     (by intro s hs1 hs2 hev; interval_cases s <;> first | omega | norm_num [w1_45, w2_45])
     (by norm_num [w1_45, w2_45])
 
+/-- **Proposition 11.1(1) for involutions.** Every involutory symmetry `g ≠ 1` of a coloring with
+`P(18)` is fixed-point-free. Two to sixteen fixed points are excluded by Corollary 10.4, and
+seventeen or more by Section 14 (`fixed_points_steiner`). -/
+theorem involution_fpf_k18
+    (c : {s : Finset (Fin (2 * 18)) // s.card = 18} → Fin (18 + 1))
+    (hc : ∀ A : Finset (Fin (2 * 18)), A.card = 18 + 1 →
+      (Finset.image c {s : {s : Finset (Fin (2 * 18)) // s.card = 18} | s.val ⊂ A}) =
+        (Finset.univ : Finset (Fin (18 + 1))))
+    (g : Equiv.Perm (Fin (2 * 18))) (γ : Fin (18 + 1) → Fin (18 + 1))
+    (hsym : IsSymm (colExt c) 18 g γ) (hg : g ^ 2 = 1) (hg1 : g ≠ 1) : ∀ x, g x ≠ x := by
+  have hinj := extInj_of_property hc
+  have hα : Fintype.card (Fin (2 * 18)) = 2 * 18 := Fintype.card_fin _
+  have hκ : Fintype.card (Fin (18 + 1)) = 18 + 1 := Fintype.card_fin _
+  set e := (Finset.univ.filter (fun x => g x = x)).card with he
+  have hsupp : g.support.card + e = 2 * 18 := by
+    have := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin (2 * 18))))
+      (fun x => g x = x)
+    rw [Finset.card_univ, hα] at this
+    have hs : g.support = Finset.univ.filter (fun x => ¬ g x = x) := by
+      ext x; simp [Equiv.Perm.mem_support]
+    rw [hs, he, add_comm]
+    convert this using 2
+  obtain ⟨n, hn⟩ := card_support_eq_mul Nat.prime_two hg
+  have hn1 : 1 ≤ n := by
+    by_contra h0
+    have : g.support.card = 0 := by rw [hn]; simp; omega
+    rw [Finset.card_eq_zero, Equiv.Perm.support_eq_empty_iff] at this
+    exact hg1 this
+  -- e = 0, or Corollary 10.4, or Section 14
+  suffices he0 : e = 0 by
+    intro x hx
+    have : x ∈ Finset.univ.filter (fun x => g x = x) := by simp [hx]
+    have := Finset.card_pos.2 ⟨x, this⟩
+    omega
+  by_contra he0
+  by_cases hlow : e + 2 ≤ 18
+  · have := involution_fixed_points (k := 18) ⟨9, rfl⟩ c hc g γ hsym hg (by omega) hlow
+    omega
+  · -- at least 17 fixed points: one transposition and s = 16
+    obtain ⟨I1, hI1, hI1nf, hI1c⟩ := exists_invariant_cycles (g := g) Nat.prime_two hg
+      (i := 1) (by omega)
+    have h1 := (fixed_points_steiner hα hκ hinj hsym hI1 hI1nf (s := 16) (by omega) (by omega)
+      (by omega)).1
+    -- then e = 32: two transpositions and s = 14
+    obtain ⟨I2, hI2, hI2nf, hI2c⟩ := exists_invariant_cycles (g := g) Nat.prime_two hg
+      (i := 2) (by omega)
+    have h2 := (fixed_points_steiner hα hκ hinj hsym hI2 hI2nf (s := 14) (by omega) (by omega)
+      (by omega)).1
+    omega
+
 end Erdos835
