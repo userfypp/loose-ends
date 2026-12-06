@@ -4,6 +4,7 @@ public import problems.erdos_0835.lean.coloring
 public import problems.erdos_0835.lean.symmetry
 public import problems.erdos_0835.lean.involution
 public import problems.erdos_0835.lean.prime_order
+public import problems.erdos_0835.lean.color_fixing
 
 /-!
 # Erdős #835: partial result

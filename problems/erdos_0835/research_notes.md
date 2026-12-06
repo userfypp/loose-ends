@@ -40,6 +40,8 @@ Choose U invariant, consisting of k/q-1 full cycles (so |U|=k-q). Every color ha
 
 For k=16, q=2 is the only possible prime divisor and fails the second condition. Thus any hypothetical coloring for k=16 has trivial point-permutation group fixing every color. Indeed any nontrivial finite group has an element of prime order (take a suitable power of any nonidentity element). This does not exclude color-permuting symmetries or asymmetric solutions. More generally, if every prime divisor of k fails the condition, the same conclusion holds. In particular, q^2 cannot divide k for an allowed q.
 
+*Lean.* `lean/color_fixing.lean` checks this section: `Erdos835.color_fixing_prime` (no fixed point, q ∣ k and q ∣ k/q + 1), `Erdos835.color_fixing_trivial` (the general conclusion) and `Erdos835.color_fixing_k16`. In the first part the formal proof picks the k-set explicitly: a whole cycles, s fixed points and a segment of length r of a further cycle, with t = k − s equal to min(k, mq − 1) or one less, whichever is not divisible by q. In the counting step it shows directly that the invariant blocks containing U correspond to the k/q + 1 cycles outside U, by a disjoint-cover argument.
+
 ## 3. Two-color components
 
 **Proposition.** In any valid coloring, every connected component H of the subgraph induced by any two colors i,j has at least 2^k vertices, and contains equally many vertices of the two colors. For even k it is closed under complementation.
