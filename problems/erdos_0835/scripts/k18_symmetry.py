@@ -20,10 +20,15 @@
      The color action need not be faithful. Expected orders 1, 2, 3, 4, 5, 6, 7, 9, 11, 12, 17,
      18, 19, 34, 35, 36. Negative control: without Corollaries 12.4 and 14.2 the orders 10, 15
      and 30 reappear.
+  6. Section 15: a fixed-point-free involutory symmetry fixes every color, and none exists for
+     k = 0 (mod 4). With this, the element orders at k = 16 are 1, 2, 3, 5, 7, 14, 15, 17, and
+     at k = 18 they are unchanged (the involution type is eighteen 2-cycles with 19 fixed
+     colors). Negative control: keeping the fixed-point-free involutions at k = 16 brings back
+     the orders 4, 6, 8, 10 and 16.
 With the argument 'estimate' it also runs Knuth's estimator on the Z_19 x| Z_3-invariant cyclic
 LSQS(22) of Section 11 (about 3 minutes): step 1 about 2e18 nodes, whole problem about 3e21.
 
-Run: cc -O2 -o xc xc.c && python3 k18_symmetry.py   (about 10 seconds)
+Run: cc -O2 -o xc xc.c && python3 k18_symmetry.py   (about 30 seconds)
 Expected: the lines above and 'all checks passed'.
 """
 import sys
@@ -177,6 +182,15 @@ if __name__ == '__main__':
     print('k = 18: element orders', [1] + sorted(orders))
     print('  point cycle types', {n: v[0] for n, v in sorted(orders.items()) if n != 3})
     assert {10, 15, 30} <= set(element_orders(18, t18))               # negative control
+    t16 = set(survivors(16))
+    s16 = {t for t in t16 if not (t[0] == 2 and t[2] == 0)}             # Section 15, k = 0 mod 4
+    o16 = element_orders(16, s16)
+    assert sorted(o16) == [2, 3, 5, 7, 14, 15, 17]
+    assert {4, 6, 8, 10, 16} <= set(element_orders(16, t16))          # negative control
+    s18 = {t for t in refined if not (t[0] == 2 and t[3] > 0)}          # Section 15, colors fixed
+    assert sorted(t for t in s18 if t[0] == 2) == [(2, 18, 0, 0, 19)]
+    assert sorted(element_orders(18, s18)) == sorted(orders)
+    print('Section 15: k = 16 element orders', [1] + sorted(o16), '; k = 18 unchanged')
     wrong = 0
     for v in (10, 14, 16):
         n = v // 2

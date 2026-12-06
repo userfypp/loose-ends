@@ -85,7 +85,7 @@ Conditions (1)–(3) depend only on (q, m, e, a, f). `scripts/check_symmetry.py`
 | q | points | colors |
 |:-:|---|---|
 | 2 | 15 transpositions, 2 fixed | 8 transpositions, 1 fixed |
-| 2 | 16 transpositions | a transpositions, 17−2a fixed, 4 ≤ a ≤ 8 |
+| 2 | 16 transpositions | a transpositions, 17−2a fixed, 4 ≤ a ≤ 8 (excluded by Corollary 15.3) |
 | 3 | 10 three-cycles, 2 fixed | 5 three-cycles, 2 fixed |
 | 5 | 6 five-cycles, 2 fixed | 3 five-cycles, 2 fixed |
 | 7 | 4 seven-cycles, 4 fixed | 2 seven-cycles, 3 fixed |
@@ -104,7 +104,7 @@ In particular q ∉ {11, 13, 19, 23, 29, 31}. (`lean/prime_order.lean` checks Th
 If Ω = O, all conjugates of P have support O and fix F pointwise, so the normal closure M of P acts faithfully on O. If P were not normal, M would be a transitive group of prime degree 17 with a non-normal Sylow 17-subgroup, hence doubly transitive (Burnside), hence of even order; an involution of M fixes the 15 points of F, which no admissible involution does.
 If Ω ≠ O, then |Ω| = 17 + j with 1 ≤ j ≤ 15, and G acts primitively on Ω: a block system with blocks of size b, 1 < b < |Ω|, would have g either moving 17 blocks (so |Ω| ≥ 34) or fixing every block, and then the cycle O lies in one block (so b ≥ 17 and b = |Ω|). By Jordan's theorems on primitive groups of degree p + j containing a p-cycle (they are (j+1)-transitive, and contain the alternating group if j ≥ 3; see Wielandt, *Finite Permutation Groups*, Chapter 13): for |Ω| ≥ 20 the group induced on Ω contains A_|Ω|, which is impossible because |A_20| > |Sym(17)|; for |Ω| = 19 it is 3-transitive, so 19 divides |G|, impossible in Sym(17); for |Ω| = 18 it is doubly transitive, so 9 divides |G|, contradicting item 3. ∎
 
-So for k = 16 a symmetric coloring can only have a small group: |G| divides 2^15·3·5·7, or G is Z_17 or D_17. The groups for which single invariant S(15,16,32) systems were searched in the veljjanoski repository (AGL(5,2), PGL(2,31), PSL(2,31), AΓL(1,32), AGL(1,32)) all contain elements of order 31, so none of them can act on a coloring even when colors are allowed to move. Kramer–Mesner searches for colorings should use the groups allowed here.
+So for k = 16 a symmetric coloring can only have a small group: |G| divides 2^15·3·5·7, or G is Z_17 or D_17. Section 15 sharpens this: there is no fixed-point-free involution, the element orders are 1, 2, 3, 5, 7, 14, 15 and 17, and |G| divides 210 unless G is Z_17 or D_17. The groups for which single invariant S(15,16,32) systems were searched in the veljjanoski repository (AGL(5,2), PGL(2,31), PSL(2,31), AΓL(1,32), AGL(1,32)) all contain elements of order 31, so none of them can act on a coloring even when colors are allowed to move. Kramer–Mesner searches for colorings should use the groups allowed here.
 
 ## 7. Large sets of Steiner quadruple systems
 
@@ -164,6 +164,7 @@ Section 1 shows that, for even k, P(k) holds if and only if the square of the od
 - **Plain SAT and CP-SAT for step 2 of Theorem 7.3.** Enumerating the blocks through ∞_1 for one class with CaDiCaL (blocking clauses) or OR-tools CP-SAT took over 10 minutes without finishing, against about a minute for exact cover.
 - **Composite orders.** For a symmetry g of composite order n we combined the prime-order conditions on every power g^{n/q} (Corollary 6.2 at k = 16, the types left at k = 18) with two counts on a g-invariant (k+1)-set T, which exists because the color class of a fixed color is invariant: (D1) every power of g must leave an invariant (k+1)-set with the cycle type the power induces, and (D2) the blocks of the fixed color class through the (k−1)-subsets of T, grouped into g-orbits, must solve a small integer program. At k = 16 and k = 18 neither condition removed any order or any cycle type on the points that the prime-order conditions allow. Not in the repository.
 - **Invariant blocks of a fixed-point-free involution at derived levels.** At k = 18, deriving an involution-invariant color class at invariant sets gives S(r−1, r, 2p) with a fixed-point-free involution. The type counts are then determined by the number I of invariant blocks, and nonnegativity gives an interval for I. At the levels below the top (r = k − 2j, p = k − j, j ≥ 1) the interval is [0, C(p, r/2)], the trivial range. At the top level it is [0, 16356] against C(18, 9) = 48620 unions of pairs, and the average per color is about 2559, so it gives no condition either (the same at k = 16).
+- **Complement-closed type counts.** Every color class is closed under complement (Lemma 15.1), so for any partition of the points the number of blocks of a self-complementary profile is even and complementary profiles have equal counts. With these constraints the integer programs of the item "Integrality of profile counts" stay feasible at k = 10 for the partitions into five 4-sets, into parts of sizes 6, 6, 8, of sizes 1, 1, 1, 1, 4, 4, 4, 4, of sizes 3, 3, 3, 3, 4, 4, of sizes 10, 10 and of sizes 2, 2, 2, 2, 2, 10 (CP-SAT did not decide the partition into ten pairs within 60 seconds). For a perfect matching, the polynomial of Proposition 12.3 is symmetric in a and c, and the counts of the types with as many missed as contained pairs are even for every even I at every candidate k ≤ 112. So complement closure alone gives nothing; it matters together with a symmetry (Section 15).
 - **Corollary 12.5 for order 3.** At k = 18 a symmetry of order 3 with eleven 3-cycles and three fixed points x, y, z fixes exactly one color (Section 11). Every union of six parts of the partition into the eleven cycles and {x, y, z} is an invariant 18-set, so the fixed class would contain all C(12, 6) = 924 such unions, as in the proof of Corollary 12.5. We maximized, with CP-SAT, the number of unions of parts among the blocks of an S(17, 18, 36) subject only to the type equations of the partition into twelve triples. The maximum is 924, so this gives no contradiction. As a control, the same program for the partition into k pairs gives 16356 at k = 18, the bound of Proposition 12.3, and 12870 = C(16, 8) at k = 16, where Proposition 12.3 gives no bound.
 
 ## 10. Dihedral symmetries for general k: a parity obstruction
@@ -229,7 +230,7 @@ For k = 18 (P = 19) Theorem 6.1 leaves the following prime-order types (`scripts
 | q | points | colors |
 |:-:|---|---|
 | 2 | 17 transpositions, 2 fixed | 9 transpositions, 1 fixed |
-| 2 | 18 transpositions | a transpositions, 19 − 2a fixed, 0 ≤ a ≤ 9 (a ≤ 8 by Corollary 12.4) |
+| 2 | 18 transpositions | a transpositions, 19 − 2a fixed, 0 ≤ a ≤ 9 (a ≤ 8 by Corollary 12.4, a = 0 by Theorem 15.2) |
 | 3 | 11 three-cycles, 3 fixed | 6 three-cycles, 1 fixed |
 | 3 | 12 three-cycles | a three-cycles, 19 − 3a fixed, 4 ≤ a ≤ 6 |
 | 5 | 6 five-cycles, 6 fixed | 3 five-cycles, 4 fixed (excluded by Corollary 14.2) |
@@ -296,7 +297,7 @@ Hence 2I ≡ n·C(n,2) + C(n,3) (mod 4); the script checks this on SQS(10), SQS(
 **What remains at k = 18.** The following are open:
 - the Frobenius group of order 57;
 - elements of order 11 and 17;
-- color-fixing involutions;
+- color-fixing involutions (by Section 15 every involution is fixed-point-free and fixes all colors);
 - colorings whose symmetry group has order prime to 19, in particular asymmetric ones.
 
 ## 12. Involutions with one fixed point in S(m−1, m, 2m+1)
@@ -419,3 +420,44 @@ So a symmetry of prime order q fixes at most 2q points, whatever k is. `Erdos835
 At k = 16 the proposition removes nothing. The only type with a qualifying s is q = 7, four 7-cycles and 4 fixed points, with s = 2 and a 1-factorization of K_4 on the fixed points. For the candidates up to 200, `scripts/fixed_points.py` lists the types that pass (C1)–(C3) of Theorem 6.1 and fail Proposition 14.1: at k = 40, 46, 58, 72, 78, 82, 88, 96, … one or more types of order 5, 7, 11, 13, 17, 23, 29, 31 or 47 go. Those with s = 10 use the conditional exclusion of P(10). The script also checks the key step on all 1344 automorphisms of S(3,4,8), with a non-automorphism as negative control.
 
 *How it was found.* We tested each surviving type at k = 16 and k = 18 for linear obstructions modulo prime powers, as in `scripts/local_lattice.py`. For each invariant set D of size k − r made of cycles and fixed points, we wrote the derived large set LS(r−1, r, k+r), with its induced symmetry, as a 0/1 linear system. The system has one unknown per orbit of blocks and fixed color, and one per block and color cycle. Unit propagation and the rule that a coefficient 2 against a right-hand side 1 forces 0 come first; then the right-hand side is tested for membership in the row space over ℤ/p^a. On the type above, at r = 3, a three-term certificate modulo 2 appeared, and it is the parity of the STS(6) on the fixed points. As controls, the same test rejects an STS(13) and an STS(15) with an involution fixing one point and accepts STS(9) and STS(19), in agreement with Proposition 10.3. `scripts/symmetry_lattice.py` (with `scripts/span_mod.c`) repeats these controls and the test at the triple level, for every type of Sections 6 and 11 with an invariant set of size k − 3: all are in the span modulo 2, 4, 8, 3, 9, 5 and 7, except the type of Corollary 14.2. At the quadruple level (invariant sets of size k − 4, `python3 symmetry_lattice.py full`), the systems for k = 18, q = 11 and for k = 16, q = 5 and q = 3 are in the span modulo 2, 4, 3 and 9 (also 5, 25, 11, 17, 19, 27 where tested). For k = 16, q = 2 (all involution types, with each invariant set of size 12) they are in the span modulo 2, 4 and 8. So apart from Corollary 14.2 these linear tests exclude nothing.
+
+## 15. Complements and fixed-point-free involutions
+
+**Lemma 15.1.** Let k be even and let 𝓑 be a family of k-subsets of a 2k-set X such that, for every R ⊂ X with |R| < k, the number N(R) of members containing R depends only on |R|. Then the complement of a member is a member. In particular every S(k−1, k, 2k) with k even is closed under complement, and in a coloring with P(k) a k-set and its complement have the same color.
+
+*Proof.* Let A be a k-set. For a member B, the sum of (−1)^{|R|} over the subsets R ⊆ A ∩ B is 1 if A ∩ B = ∅ and 0 otherwise, and a member disjoint from A is A^c. Summing over the members and exchanging the sums gives
+$$[A^c\in\mathcal B]=\sum_{R\subseteq A}(-1)^{|R|}N(R)=K+[A\in\mathcal B],\qquad K=\sum_{j<k}(-1)^j\binom kj N_j,$$
+where N_j is the common value of N(R) for |R| = j, and N(A) = [A ∈ 𝓑]. K depends only on k. Applying this to A^c gives [A ∈ 𝓑] = K + [A^c ∈ 𝓑], so K = 0. A Steiner system S(k−1, k, 2k) has N_j = C(2k−j, k−1−j)/(k−j), and each color class of a coloring with P(k) is one. ∎
+
+This is the complement symmetry of Section 1, which was already known (Section 4). The proof here avoids balanced functions and is the one checked in Lean.
+
+**Theorem 15.2.** Let k ≥ 4 be even, and let (σ, γ) be a symmetry of a coloring with P(k) such that σ is a fixed-point-free involution of the points. Then γ fixes every color.
+
+*Proof.* Let B be a transversal of the k transpositions of σ, that is, a k-set meeting each of them in one point. Then σB = B^c, so γ(c(B)) = c(σB) = c(B^c) = c(B) by Lemma 15.1. A union U of k/2 transpositions is σ-invariant, so γ(c(U)) = c(U) as well. Hence a color i with γ(i) ≠ i has no transversal and no union of transpositions in its class: T = I = 0 in Proposition 12.3, which then reads 0 = (2^k − (−1)^{k/2} C(k, k/2))/(k+1). This is false, because C(k, k/2) < 2^k. ∎
+
+**Corollary 15.3.** Let k ≥ 4 with k ≡ 0 (mod 4). A coloring with P(k) has no fixed-point-free involutory symmetry.
+
+*Proof.* By Theorem 15.2 such a symmetry fixes every color, and by Proposition 2 (q = 2) this needs 2 ∣ k/2 + 1. ∎
+
+**Corollary 15.4.** Let k ≥ 6 be even, and let G be the symmetry group of a coloring with P(k).
+1. If k ≡ 2 (mod 4), every involution of G is fixed-point-free and fixes every color, so it lies in the kernel of the action φ on colors.
+2. If k ≡ 4 (mod 8), G has odd order.
+3. If k ≡ 0 (mod 8), every involution of G fixes exactly two points, G has no element of order 4, and its Sylow 2-subgroups have order at most 2.
+
+*Proof.* (1) Corollary 12.5 and Theorem 15.2. (2) By Corollary 10.5 every involution is fixed-point-free, and Corollary 15.3 excludes it. (3) An involution fixes at most 2 points (Section 12, `involution_fixed_le_two`), an even number since 2k is even, and not 0 by Corollary 15.3. If g has order 4, then h = g² fixes exactly two points, and g preserves the set M of the other 2k − 2 points. On M, g has no fixed point and no 2-cycle, since either would be fixed by h. So all cycles of g on M have length 4, and 4 divides 2k − 2, which is false for even k. A 2-subgroup is then elementary abelian. A Klein four-group {1, σ, τ, στ} would have (2k + 2 + 2 + 2)/4 = (k + 3)/2 orbits on the points by Burnside's lemma, which is not an integer. ∎
+
+Among the open candidates below 200, (2) applies to k = 28, 36, 52, 60, 100, 108, 148, 156, 172, 180, 196, and (3) to k = 16, 40, 72, 88, 96, 112, 136, 192.
+
+**k = 16.** The involutions with 16 transpositions disappear from the table of Corollary 6.2: every involution has 15 transpositions and 2 fixed points (and 8 color transpositions and one fixed color). With this, `scripts/k18_symmetry.py` (item 6) finds that the element orders are 1, 2, 3, 5, 7, 14, 15 and 17; the orders 4, 6, 8, 10 and 16 of Corollary 6.3(2) go (they come back if the fixed-point-free involutions are kept, the negative control). With Corollary 6.3(3) and 15.4(3): if 17 does not divide |G|, then |G| divides 2·3·5·7 = 210. The cases ℤ_17 and D_17 of Corollary 6.3(4) are unchanged.
+
+**k = 18.** Every involution is fixed-point-free and fixes all 19 colors, so the rows with a ≥ 1 color transpositions leave the table of Section 11. The kernel K of φ contains every involution. By Proposition 2 its elements of prime order have order 2 (for q = 3, 3 ∤ 18/3 + 1), so K is a 2-group. By Corollary 11.2 every element of order 2 or 4 is fixed-point-free (eighteen 2-cycles or nine 4-cycles), so every 2-subgroup of G acts semiregularly on the 36 points and has order dividing 36. Hence |K| ≤ 4 and the Sylow 2-subgroups of G have order at most 4. (This last step uses Corollary 11.2, which is computational.) The element orders of Corollary 11.2 do not change.
+
+*Lean.* `lean/complement.lean`:
+- `Erdos835.compl_mem_iff` is Lemma 15.1 for families, and `Erdos835.col_compl` its form for colorings.
+- `Erdos835.mweight_spec_even` gives the weights of Proposition 12.3 for every even k ≥ 4.
+- `Erdos835.fpf_involution_fixes_colors` is Theorem 15.2 and `Erdos835.no_fpf_involution_mod4` Corollary 15.3.
+- `Erdos835.symmetry_odd_order_mod8` is Corollary 15.4(2), in the form "g^{2m} = 1 implies g^m = 1".
+- `Erdos835.involution_two_fixed_mod8` is the first clause of 15.4(3). The clauses on elements of order 4 and on Klein four-groups are proved on paper only.
+- `Erdos835.prime_types_k16'` and `Erdos835.prime_types_k18''` are the refined tables at k = 16 and 18.
+
+*How it was found.* We added the complement symmetry to the counting of Proposition 12.3. Complement closure alone adds nothing to the type counts: for every perfect matching the number of blocks of each self-complementary type must be even, and this holds for every value of I at every candidate k ≤ 112, and integer programs for complement-closed type counts with other partitions are feasible even at k = 10 (item in Section 9). The point is the interaction with σ: a transversal is mapped by σ to its complement.
