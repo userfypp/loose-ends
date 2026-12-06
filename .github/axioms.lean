@@ -40,6 +40,12 @@ import problems.rivera_kth_roots.lean.main
 #print axioms Erdos835.prime_order_k16
 #print axioms Erdos835.involution_fpf
 #print axioms Erdos835.no_involution_normalizing
+#print axioms Erdos835.prime_symmetry_admissible
+#print axioms Erdos835.prime_types_k16
+#print axioms Erdos835.prime_types_k18
+#print axioms Erdos835.prime_types_k18'
+#print axioms Erdos835.types16_admissible
+#print axioms Erdos835.types18_admissible
 #print axioms Txgraffiti3.main
 #print axioms Txgraffiti3.exists_regular_counterexample
 #print axioms Txgraffiti3.not_statement
