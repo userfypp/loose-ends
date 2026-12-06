@@ -15,6 +15,11 @@
   4. The parity identity 2I = n C(n,2) + C(n,3) (mod 4) for an SQS(2n) with a fixed-point-free
      involution and I invariant blocks, on solutions of orders 10, 14, 16 found by exact cover;
      a deliberately wrong identity (without the C(n,3) term) is contradicted.
+  5. Element orders at k = 18 (Corollary 11.2): joint cycle types (points, colors) whose
+     prime-order powers all have a type of the table after Corollaries 10.4, 12.4 and 14.2.
+     The color action need not be faithful. Expected orders 1, 2, 3, 4, 5, 6, 7, 9, 11, 12, 17,
+     18, 19, 34, 35, 36. Negative control: without Corollaries 12.4 and 14.2 the orders 10, 15
+     and 30 reappear.
 With the argument 'estimate' it also runs Knuth's estimator on the Z_19 x| Z_3-invariant cyclic
 LSQS(22) of Section 11 (about 3 minutes): step 1 about 2e18 nodes, whole problem about 3e21.
 
@@ -23,7 +28,7 @@ Expected: the lines above and 'all checks passed'.
 """
 import sys
 from itertools import combinations
-from math import comb
+from math import comb, gcd, lcm
 
 from check_symmetry import survivors, partitions, power_type, is_prime
 from d17_lsqs20 import xc, estimate
@@ -50,6 +55,50 @@ def multipliers(k, cor104=True):
             if all((q, *power_type(ct, d // q, q), (P - 1) // q, 1) in surv for q in qs):
                 out.setdefault(d, []).append(dict(sorted(pf.items())))
     return out
+
+
+def int_partitions(n, maxp=None):
+    maxp = n if maxp is None else maxp
+    if n == 0:
+        yield {}
+        return
+    for p in range(min(n, maxp), 0, -1):
+        for r in int_partitions(n - p, p):
+            r = dict(r)
+            r[p] = r.get(p, 0) + 1
+            yield r
+
+
+def element_orders(k, allowed):
+    """n -> point cycle types of elements of order n with some color cycle type (lcm dividing n)
+    whose prime-order powers all have a type in `allowed`."""
+    ctypes = list(int_partitions(k + 1))
+    found = {}
+    for pt in int_partitions(2 * k):
+        n = lcm(*pt)
+        if n == 1:
+            continue
+        primes = [q for q in range(2, n + 1) if n % q == 0 and is_prime(q)]
+        for ct in ctypes:
+            if n % lcm(*ct):
+                continue
+            if all((q, *power_type(pt, n // q, q), *color_power(ct, n // q)) in allowed
+                   for q in primes):
+                found.setdefault(n, []).append(dict(sorted(pt.items())))
+                break
+    return found
+
+
+def color_power(ct, d):
+    """(number of nontrivial cycles, number of fixed points) of the d-th power."""
+    a = f = 0
+    for length, count in ct.items():
+        g = gcd(length, d)
+        if length // g == 1:
+            f += count * length
+        else:
+            a += count * g
+    return a, f
 
 
 def sylow_counts(n, p):
@@ -121,6 +170,13 @@ if __name__ == '__main__':
     assert 720 % 19 and 1140 // 76 == 15 and 20 * 18 + 76 * 4 + 76 * 8 > 1140
     assert [d for d in range(20, 1141) if 1140 % d == 0 and d % 20 == 0] == [20, 60, 380, 1140]
     print('Sylow counts for orders 380 and 1140 checked')
+    refined = t18 - {(2, 18, 0, 9, 1), (5, 6, 6, 3, 4)}            # Corollaries 12.4, 14.2
+    orders = element_orders(18, refined)
+    assert sorted(orders) == [2, 3, 4, 5, 6, 7, 9, 11, 12, 17, 18, 19, 34, 35, 36]
+    assert all(len(v) == 1 for n, v in orders.items() if n != 3)
+    print('k = 18: element orders', [1] + sorted(orders))
+    print('  point cycle types', {n: v[0] for n, v in sorted(orders.items()) if n != 3})
+    assert {10, 15, 30} <= set(element_orders(18, t18))               # negative control
     wrong = 0
     for v in (10, 14, 16):
         n = v // 2

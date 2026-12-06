@@ -276,6 +276,12 @@ Hence Ω = O and P ⊴ G, so G = N_G(P). ∎
 
 `scripts/k18_symmetry.py` recomputes the table and the possible multiplier orders d. The computation gives d ∈ {1, 2} at k = 16, matching Corollary 6.3, and d ∈ {1, 3} at k = 18. Without Corollary 10.4, d = 2 reappears at k = 18. The script also checks the Sylow counts.
 
+**Corollary 11.2 (k = 18, computational).** Every element of the symmetry group of a coloring with P(18) has order 1, 2, 3, 4, 5, 6, 7, 9, 11, 12, 17, 18, 19, 34, 35 or 36. Except for order 3, the cycle type on the 36 points is determined by the order: eighteen 2-cycles, nine 4-cycles, seven 5-cycles and a fixed point, six 6-cycles, five 7-cycles and a fixed point, four 9-cycles, three 11-cycles and 3 fixed points, three 12-cycles, two 17-cycles and 2 fixed points, two 18-cycles, a 19-cycle and 17 fixed points, a 34-cycle and a 2-cycle, a 35-cycle and a fixed point, or a 36-cycle.
+
+*Proof.* As for Corollary 6.3(2): `scripts/k18_symmetry.py` enumerates all pairs of cycle types on the 36 points and on the 19 colors, with the color cycle lengths dividing the order (the color action need not be faithful at k = 18), and keeps those whose powers of prime order all have a type of the table above after Corollaries 10.4, 12.4 and 14.2. ∎
+
+In particular there are no elements of order 8, 10, 14, 15, 21, 22, 33, 38 or 57. Corollary 14.2 is what removes 10, 15 and 30: without it and Corollary 12.4 these orders reappear (the script checks this as a negative control). The prime-order table it uses is the one checked in Lean (`Erdos835.prime_types_k18'`); the enumeration of joint cycle types is not.
+
 **The Frobenius case.** Suppose G ⊇ ℤ_19 ⋊ ⟨u⟩ with u of order 3. Write F as five 3-cycles of u and its two fixed points. Derive at the G-invariant 14-set D made of four of the 3-cycles and the two fixed points. Since u fixes one color, the derived large set gives an SQS(22) S_0 on ℤ/19 ∪ C, where C = {∞_0, ∞_1, ∞_2} is the fifth 3-cycle. S_0 meets every ℤ/19-orbit of 4-sets exactly once and is invariant under x ↦ 7x, ∞_0 → ∞_1 → ∞_2 → ∞_0. This is the analogue of Theorem 7.3; one level down, the corresponding LSTS(21) exists (Section 9).
 
 As an exact cover it has 1925 items (1540 triples and 385 orbits) and 2365 options (u-orbits of 4-sets). Knuth's estimator, on three runs of 20,000 probes, gives 2.08, 2.01 and 2.19·10¹⁸ nodes for the first step (the u-orbits of the blocks through ∞_0) and 3.4·10²¹ nodes for the whole problem. For P = 17 the first step had 5·10⁶ nodes. So the split of Theorem 7.3 does not decide this case.
