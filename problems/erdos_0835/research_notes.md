@@ -216,14 +216,14 @@ For k = 18 (P = 19) Theorem 6.1 leaves the following prime-order types (`scripts
 | 2 | 18 transpositions | a transpositions, 19 − 2a fixed, 0 ≤ a ≤ 9 (a ≤ 8 by Corollary 12.4) |
 | 3 | 11 three-cycles, 3 fixed | 6 three-cycles, 1 fixed |
 | 3 | 12 three-cycles | a three-cycles, 19 − 3a fixed, 4 ≤ a ≤ 6 |
-| 5 | 6 five-cycles, 6 fixed | 3 five-cycles, 4 fixed |
+| 5 | 6 five-cycles, 6 fixed | 3 five-cycles, 4 fixed (excluded by Corollary 14.2) |
 | 5 | 7 five-cycles, 1 fixed | a five-cycles, 19 − 5a fixed, 1 ≤ a ≤ 3 |
 | 7 | 5 seven-cycles, 1 fixed | a seven-cycles, 19 − 7a fixed, a = 1, 2 |
 | 11 | 3 eleven-cycles, 3 fixed | 1 eleven-cycle, 8 fixed |
 | 17 | 2 seventeen-cycles, 2 fixed | 1 seventeen-cycle, 2 fixed |
 | 19 | 1 nineteen-cycle, 17 fixed | 1 nineteen-cycle |
 
-Corollary 10.4 removes the first row, because k = 18 ≡ 2 (mod 8). Two differences from k = 16 matter. Proposition 2 allows color-fixing involutions (2 divides 18 and 18/2 + 1), so φ need not be injective and G need not embed in Sym(19). And elements of order 11 and 17 pass all conditions, whereas at k = 16 condition (3) excluded 11 and 13.
+Corollary 10.4 removes the first row, because k = 18 ≡ 2 (mod 8), and Corollary 14.2 removes the first row of order 5. Two differences from k = 16 matter. Proposition 2 allows color-fixing involutions (2 divides 18 and 18/2 + 1), so φ need not be injective and G need not embed in Sym(19). And elements of order 11 and 17 pass all conditions, whereas at k = 16 condition (3) excluded 11 and 13.
 
 **Proposition 11.1 (k = 18).** Let G be the symmetry group of a coloring with P(18).
 1. Every involution of G is fixed-point-free, and every nonidentity element fixes at most 17 points. If |G| is even, every G-orbit on [36] has even size.
@@ -352,3 +352,19 @@ A *starter* of ℤ_p is a perfect matching of ℤ_p ∖ {0} that contains exactl
 - p = 19, Frobenius case of Section 11 (M_{uy} = 7M_y, two invariant starters): partitions exist.
 
 Item 4 couples all T_{yz} for a fixed y: one exact cover with about 2800 items for p = 17. Neither our exact-cover solver nor CaDiCaL decided it within 20 minutes for the printed partition, and for a Frobenius-invariant partition at p = 19, with T_{uy,uz} = 7T_{yz} imposed and y a fixed point of u, CaDiCaL ran about 28 minutes without an answer. So these levels do not settle the cases G = ℤ_17 at k = 16 or G ⊇ ℤ_19 ⋊ ℤ_3 at k = 18. A full model of items 1–4, with the starters as variables, was not decided within 10 minutes even for p = 13. Starters and their use in Room squares and cyclic Steiner systems are classical; we do not claim that Proposition 13.1 is new.
+
+## 14. Fixed points of a symmetry carry a smaller coloring
+
+**Proposition 14.1.** Let g be a symmetry of prime order q of a coloring with P(k), with m q-cycles and a set Fix of e fixed points, and let its color permutation γ have a q-cycles and f fixed colors (Theorem 6.1). Suppose that s = k − iq satisfies 1 ≤ s ≤ e − 1 for some 0 ≤ i ≤ m. Then i = a, e = 2s, f = s + 1, and for any i cycles of g, with union I, the map S ↦ c(I ∪ S) on the s-subsets of Fix is a coloring with P(s) that uses the f fixed colors.
+
+*Proof.* For an s-subset S of Fix, the k-set I ∪ S is g-invariant, so its color is fixed by γ. Let U be an (s−1)-subset of Fix, and let W = I ∪ U, a g-invariant (k−1)-set. Its k+1 extensions W ∪ {x} have pairwise different colors, and every color occurs. If x lies in a q-cycle, the extension W ∪ {gx} = g(W ∪ {x}) is different and has color γ(c(W ∪ {x})), so c(W ∪ {x}) is not fixed by γ. Hence the f fixed colors occur exactly at the extensions W ∪ {x} with x ∈ Fix ∖ U, so f = e − s + 1, and these extensions carry pairwise different colors. Since s + 1 ≤ e, the set I ∪ S′ with S′ ⊂ Fix of size s + 1 is a g-invariant (k+1)-set made of i cycles and fixed points; by Theorem 6.1(1), i = a. Then f = k + 1 − aq = s + 1, so e = 2s. Thus the s-subsets of the 2s-set Fix are colored with s + 1 colors, and the s + 1 extensions of each (s−1)-subset get different colors: this is P(s). ∎
+
+This is the coloring analogue of the classical fact that the fixed points of an automorphism of a Steiner system S(t, t+1, v) form a subsystem. Since P(s) fails for odd s ≥ 3, for composite s + 1 (Ma–Tang), for 3 ≤ s ≤ 9 and for s = 10, 12 (the main theorem, which rests on the nonexistence of S(4,5,15) and S(4,5,17)), only s ∈ {1, 2} and the open candidates s ≥ 16 remain.
+
+**Corollary 14.2 (k = 18).** A coloring with P(18) has no symmetry of order 5 with 6 fixed points. Hence every element of order 5 of its symmetry group has seven 5-cycles and one fixed point.
+
+*Proof.* For the type with 6 five-cycles and 6 fixed points (3 five-cycles and 4 fixed colors), i = 3 gives s = 3 = e/2, and P(3) fails. Concretely, the four fixed color classes would induce a large set of STS(6) on the fixed points, and no STS(6) exists. ∎
+
+At k = 16 the proposition removes nothing. The only type with a qualifying s is q = 7, four 7-cycles and 4 fixed points, with s = 2 and a 1-factorization of K_4 on the fixed points. For the candidates up to 200, `scripts/fixed_points.py` lists the types that pass (C1)–(C3) of Theorem 6.1 and fail Proposition 14.1: at k = 40, 46, 58, 72, 78, 82, 88, 96, … one or more types of order 5, 7, 11, 13, 17, 23, 29, 31 or 47 go. Those with s = 10 use the conditional exclusion of P(10). The script also checks the key step on all 1344 automorphisms of S(3,4,8), with a non-automorphism as negative control.
+
+*How it was found.* We tested each surviving type at k = 16 and k = 18 for linear obstructions modulo prime powers, as in `scripts/local_lattice.py`. For each invariant set D of size k − r made of cycles and fixed points, we wrote the derived large set LS(r−1, r, k+r), with its induced symmetry, as a 0/1 linear system. The system has one unknown per orbit of blocks and fixed color, and one per block and color cycle. Unit propagation and the rule that a coefficient 2 against a right-hand side 1 forces 0 come first; then the right-hand side is tested for membership in the row space over ℤ/p^a. On the type above, at r = 3, a three-term certificate modulo 2 appeared, and it is the parity of the STS(6) on the fixed points. As controls, the same test rejects an STS(13) and an STS(15) with an involution fixing one point and accepts STS(9) and STS(19), in agreement with Proposition 10.3.
