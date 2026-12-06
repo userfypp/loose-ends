@@ -289,6 +289,24 @@ theorem fixed_points_steiner (hα : Fintype.card α = 2 * k) (hκ : Fintype.card
     have : z = ⟨y, hyF⟩ := Subtype.ext this
     rw [this]
 
+/-- A permutation with `g ^ q = 1`, `q` prime, moves a multiple of `q` points. -/
+theorem card_support_eq_mul {q : ℕ} (hq : q.Prime) (hg : g ^ q = 1) :
+    ∃ n, g.support.card = n * q := by
+  refine ⟨g.cycleFactorsFinset.card, ?_⟩
+  have hcq : ∀ c ∈ g.cycleFactorsFinset, c.support.card = q := by
+    intro c hc
+    have hm : c.support.card ∈ g.cycleType := by
+      rw [Equiv.Perm.cycleType_def]
+      exact Multiset.mem_map.2 ⟨c, hc, rfl⟩
+    have h2 := Equiv.Perm.two_le_of_mem_cycleType hm
+    have hd : c.support.card ∣ q :=
+      (Equiv.Perm.dvd_of_mem_cycleType hm).trans (orderOf_dvd_of_pow_eq_one hg)
+    rcases (Nat.dvd_prime hq).1 hd with h | h
+    · omega
+    · exact h
+  rw [← Equiv.Perm.sum_cycleType, Equiv.Perm.cycleType_def, Function.comp_def,
+    ← Finset.sum_eq_multiset_sum, Finset.sum_congr rfl hcq, Finset.sum_const, smul_eq_mul]
+
 /-- A permutation with `g ^ q = 1`, `q` prime, has a `g`-invariant set of `i * q` non-fixed
 points whenever `i * q` is at most the number of non-fixed points (a union of `i` cycles). -/
 theorem exists_invariant_cycles {q : ℕ} (hq : q.Prime) (hg : g ^ q = 1) {i : ℕ}

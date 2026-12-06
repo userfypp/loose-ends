@@ -206,6 +206,8 @@ Hence t² ≡ t (mod 4), so t ≡ 0, 1 (mod 4). ∎
 
 *Proof.* Let σ fix e points with 2 ≤ e ≤ k − 2 (e is even). Its color permutation fixes some color, because k+1 is odd. Take D to be the union of e − 1 fixed points and (k − 2 − e)/2 transpositions, so |D| = k − 3 and D is σ-invariant. The complement W of D has k+3 points, and σ fixes exactly one of them. Deriving the fixed color class at D gives an STS(k+3) on W, and σ is an automorphism of it with exactly one fixed point. By Proposition 10.3, k + 3 ≡ 1 or 3 (mod 8), that is k ≡ 6 or 0 (mod 8). ∎
 
+*Lean.* `lean/involution.lean` checks Proposition 10.3 (`Erdos835.sts_involution_one_fixed`) and Corollary 10.4 for even k (`Erdos835.involution_fixed_points`), without external hypotheses. The Lean proof uses `fixedColors_card_del` of Section 14 to find a fixed color, through an invariant (k+1)-set with one fixed point, instead of the parity of k+1.
+
 Corollary 10.4 gives another proof of the second half of Corollary 10.2. An involution in D_{k+1} fixes one point of the (k+1)-cycle and, by the first half, exactly one point of F. So it has 2 fixed points, which Corollary 10.4 excludes for k ≡ 2, 4 (mod 8). For k = 16 neither corollary applies: reverse STS(19) and the dihedral cyclic LSTS(19) exist (`scripts/dihedral_parity.py` finds both). An SQS(20) with a fixed-point-free involution also exists: the doubling construction of SQS(20) from SQS(10) has one. So these parity arguments do not reach k = 16.
 
 

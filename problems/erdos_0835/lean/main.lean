@@ -2,6 +2,7 @@ module
 
 public import problems.erdos_0835.lean.coloring
 public import problems.erdos_0835.lean.symmetry
+public import problems.erdos_0835.lean.involution
 
 /-!
 # Erdős #835: partial result
