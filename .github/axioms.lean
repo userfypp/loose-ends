@@ -55,6 +55,7 @@ import problems.rivera_kth_roots.lean.main
 #print axioms Erdos835.no_involution_normalizing_mod4
 #print axioms Erdos835.involution_fpf_all
 #print axioms Erdos835.no_dihedral
+#print axioms Erdos835.fpf_involution_fixed_colors_mod4
 #print axioms Erdos835.involution_fixed_le_two
 #print axioms Erdos835.involution_fpf_of_ne_two
 #print axioms Erdos835.involution_fpf_k22

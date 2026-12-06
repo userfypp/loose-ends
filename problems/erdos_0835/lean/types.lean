@@ -1000,6 +1000,20 @@ theorem no_involution_normalizing_mod4 {k : ℕ} (hk : 6 ≤ k) (hk4 : k % 4 = 2
   no_fpf_involution_normalizing (by omega) hP g σ hg hg1 hσ
     (involution_fpf_mod4 hk hk4 c hc σ δ hσs hσ hσ1) hnorm
 
+/-- **Corollary 12.4 for every `k ≡ 2 (mod 4)`.** A fixed-point-free involutory symmetry fixes `f`
+colors with `(k+1) C(k, k/2) ≤ f (2^k + C(k, k/2))`. -/
+theorem fpf_involution_fixed_colors_mod4 {k : ℕ} (hk : 6 ≤ k) (hk4 : k % 4 = 2)
+    (c : {s : Finset (Fin (2 * k)) // s.card = k} → Fin (k + 1))
+    (hc : ∀ A : Finset (Fin (2 * k)), A.card = k + 1 →
+      (Finset.image c {s : {s : Finset (Fin (2 * k)) // s.card = k} | s.val ⊂ A}) =
+        (Finset.univ : Finset (Fin (k + 1))))
+    (g : Equiv.Perm (Fin (2 * k))) (γ : Fin (k + 1) → Fin (k + 1))
+    (hsym : IsSymm (colExt c) k g γ) (hg : g ^ 2 = 1) (hfpf : ∀ x, g x ≠ x) :
+    (k + 1) * k.choose (k / 2) ≤
+      (Finset.univ.filter (fun i => γ i = i)).card * (2 ^ k + k.choose (k / 2)) :=
+  fpf_involution_fixed_colors (by omega) (by omega) c hc g γ hsym hg hfpf (mweight k)
+    (fun s hs hev => mweight_spec hk hk4 s hs hev)
+
 /-- **Involutions for `k ≢ 0 (mod 8)`.** For even `k ≥ 6` with `k ≢ 0 (mod 8)`, every involutory
 symmetry is fixed-point-free (Corollaries 10.4, 10.5 and 12.2). -/
 theorem involution_fpf_all {k : ℕ} (hk : 6 ≤ k) (hkev : k % 2 = 0) (hk8 : k % 8 ≠ 0)
