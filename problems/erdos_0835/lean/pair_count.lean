@@ -661,6 +661,51 @@ lemma two_pow_lt_central (m : ℕ) (hm : 3 ≤ m) : 2 ^ m < (m + 1) * m.choose (
   rw [add_one_mul]
   omega
 
+section Matching
+
+variable {α : Type*} [Fintype α] [DecidableEq α] {σ : Equiv.Perm α}
+
+/-- **Proposition 12.3, general form.** Let `S` be an `S(k-1, k, 2k)` and `σ` a fixed-point-free
+involution of its points. If `F` is in the image of the local operator (weights `w` with
+`s w(s-1) + (k-s) w(s+1) = F s` for `s ≡ k mod 2`), the blocks of `S` sum `F ∘ sng` to
+`1/(k+1)` of the sum over all `k`-sets. -/
+theorem matching_identity (hσ : ∀ z, σ (σ z) = z) (hσf : ∀ z, σ z ≠ z) {k : ℕ} (hk : 1 ≤ k)
+    (hα : Fintype.card α = 2 * k) {S : Finset (Finset α)} (hS : IsSteiner S (k - 1) k)
+    (F w : ℕ → ℚ)
+    (hw : ∀ s, s ≤ k → s % 2 = k % 2 →
+      (s : ℚ) * w (s - 1) + ((k - s : ℕ) : ℚ) * w (s + 1) = F s) :
+    ((k : ℚ) + 1) * ∑ B ∈ S, F (sng σ B) =
+      ∑ B ∈ (Finset.univ : Finset α).powersetCard k, F (sng σ B) := by
+  have hloc : ∀ B : Finset α, B.card = k → ∑ z ∈ B, w (sng σ (B.erase z)) = F (sng σ B) := by
+    intro B hBc
+    rw [sum_erase_sng hσ (fun z _ => hσf z) w, hBc]
+    have h1 : sng σ B ≤ B.card := Finset.card_filter_le _ _
+    have h2 := two_dvd_card_sub_sng hσ (X := B) (fun z _ => hσf z)
+    rw [hBc] at h1 h2
+    exact hw _ h1 (by omega)
+  have hSsub : ∀ B ∈ S, B ∈ (Finset.univ : Finset α).powersetCard k := fun B hB =>
+    Finset.mem_powersetCard.2 ⟨Finset.subset_univ _, hS.1 B hB⟩
+  have e1 := sum_erase_eq Finset.univ S hk hSsub (fun V => w (sng σ V))
+  rw [Finset.sum_congr rfl (fun B hB => hloc B (hS.1 B hB))] at e1
+  have e2 := sum_erase_eq Finset.univ ((Finset.univ : Finset α).powersetCard k) hk
+    (fun B hB => hB) (fun V => w (sng σ V))
+  rw [Finset.sum_congr rfl (fun B hB => hloc B (Finset.mem_powersetCard.1 hB).2)] at e2
+  rw [e1, e2, Finset.mul_sum]
+  refine Finset.sum_congr rfl (fun U hU => ?_)
+  rw [card_supersets _ hk hU, Finset.card_univ, hα]
+  have h1 : (S.filter (fun B => U ⊆ B)).card = 1 := by
+    obtain ⟨-, hUc⟩ := Finset.mem_powersetCard.1 hU
+    obtain ⟨B, ⟨hBS, hUB⟩, huniq⟩ := hS.2 U hUc
+    rw [Finset.card_eq_one]
+    refine ⟨B, ?_⟩
+    ext B'
+    simp only [Finset.mem_filter, Finset.mem_singleton]
+    exact ⟨fun h => huniq B' h, fun h => h ▸ ⟨hBS, hUB⟩⟩
+  rw [h1, show 2 * k - (k - 1) = k + 1 by omega]
+  push_cast; ring
+
+end Matching
+
 section Coloring
 
 variable {α κ : Type*} [Fintype α] [DecidableEq α] [Fintype κ] [DecidableEq κ]
@@ -801,6 +846,125 @@ theorem no_involution_two_fixed {k : ℕ} (hk : 4 ≤ k) (hke : k % 2 = 0)
         B.card = m + 1 ∧ colExt c B = i0) ∧ sng g Y = m)).card : ℚ) := by positivity
   push_cast at hcount
   linarith
+
+/-- **Corollary 12.4, with explicit weights.** Let `k` be even and `w` weights with
+`s w(s-1) + (k-s) w(s+1) = [s = k] + [s = 0]` for even `s ≤ k` (this needs `k ≡ 2 mod 4`). A
+symmetry `(g, γ)` of a coloring with `P(k)` with `g` a fixed-point-free involution fixes `f`
+colors with `(k + 1) C(k, k/2) ≤ f (2^k + C(k, k/2))`. -/
+theorem fpf_involution_fixed_colors {k : ℕ} (hk : 2 ≤ k) (hke : k % 2 = 0)
+    (c : {s : Finset (Fin (2 * k)) // s.card = k} → Fin (k + 1))
+    (hc : ∀ A : Finset (Fin (2 * k)), A.card = k + 1 →
+      (Finset.image c {s : {s : Finset (Fin (2 * k)) // s.card = k} | s.val ⊂ A}) =
+        (Finset.univ : Finset (Fin (k + 1))))
+    (g : Equiv.Perm (Fin (2 * k))) (γ : Fin (k + 1) → Fin (k + 1))
+    (hsym : IsSymm (colExt c) k g γ) (hg : g ^ 2 = 1) (hfpf : ∀ x, g x ≠ x)
+    (w : ℕ → ℚ)
+    (hw : ∀ s, s ≤ k → s % 2 = 0 →
+      (s : ℚ) * w (s - 1) + ((k - s : ℕ) : ℚ) * w (s + 1) =
+        (if s = k then 1 else 0) + (if s = 0 then 1 else 0)) :
+    (k + 1) * k.choose (k / 2) ≤
+      (Finset.univ.filter (fun i => γ i = i)).card * (2 ^ k + k.choose (k / 2)) := by
+  have hinj := extInj_of_property hc
+  have hα : Fintype.card (Fin (2 * k)) = 2 * k := Fintype.card_fin _
+  have hκ : Fintype.card (Fin (k + 1)) = k + 1 := Fintype.card_fin _
+  have hgg : ∀ x, g (g x) = x := fun x => by
+    rw [← Equiv.Perm.mul_apply, ← pow_two, hg, Equiv.Perm.one_apply]
+  set P := (Finset.univ : Finset (Fin (2 * k))).powersetCard k with hP
+  -- the global counts
+  have hH := (half_props hgg (β := Finset.univ) (fun z _ => Finset.mem_univ _)
+    (fun z _ => hfpf z)).2
+  rw [Finset.card_univ, hα] at hH
+  have hHk : ((Finset.univ : Finset (Fin (2 * k))).filter (fun z => z < g z)).card = k := by
+    omega
+  have hT := card_transversals hgg (β := Finset.univ) (fun z _ => Finset.mem_univ _)
+    (fun z _ => hfpf z)
+  rw [hHk] at hT
+  have hN := card_unions_of_pairs hgg (β := Finset.univ) (fun z _ => Finset.mem_univ _)
+    (fun z _ => hfpf z) (k / 2)
+  rw [hHk, show 2 * (k / 2) = k by omega] at hN
+  have hsplit : ∀ X : Finset (Finset (Fin (2 * k))),
+      ∑ B ∈ X, ((if sng g B = k then 1 else 0) + (if sng g B = 0 then 1 else 0) : ℚ) =
+        ((X.filter (fun B => sng g B = k)).card : ℚ) +
+          ((X.filter (fun B => sng g B = 0)).card : ℚ) := by
+    intro X
+    rw [Finset.sum_add_distrib, Finset.sum_boole, Finset.sum_boole]
+  -- each color class
+  have hclass : ∀ i, (k + 1) * ((Finset.univ.filter (fun B : Finset (Fin (2 * k)) =>
+      B.card = k ∧ colExt c B = i)).filter (fun B => sng g B = 0)).card ≤
+      2 ^ k + k.choose (k / 2) := by
+    intro i
+    have hS := color_class_steiner hα hκ hinj (by omega) i
+    have h := matching_identity hgg hfpf (by omega) hα hS _ w (fun s hs h => hw s hs (by omega))
+    rw [hsplit, hsplit, hT, hN] at h
+    have h' : ((k + 1) * (((Finset.univ.filter (fun B : Finset (Fin (2 * k)) =>
+        B.card = k ∧ colExt c B = i)).filter (fun B => sng g B = k)).card +
+        ((Finset.univ.filter (fun B : Finset (Fin (2 * k)) =>
+        B.card = k ∧ colExt c B = i)).filter (fun B => sng g B = 0)).card) : ℕ) =
+        2 ^ k + k.choose (k / 2) := by
+      exact_mod_cast h
+    rw [← h', mul_add]
+    omega
+  -- unions of pairs have fixed colors
+  have hfixcol : ∀ B ∈ P.filter (fun B => sng g B = 0), γ (colExt c B) = colExt c B := by
+    intro B hB
+    obtain ⟨hBP, hB0⟩ := Finset.mem_filter.1 hB
+    have hBc := (Finset.mem_powersetCard.1 hBP).2
+    have hinv : ∀ u ∈ B, g u ∈ B := by
+      intro u hu
+      by_contra h
+      have : u ∈ B.filter (fun z => g z ∉ B) := Finset.mem_filter.2 ⟨hu, h⟩
+      rw [sng, Finset.card_eq_zero] at hB0
+      rw [hB0] at this
+      exact Finset.notMem_empty _ this
+    have hmap : B.map g.toEmbedding = B := by
+      apply Finset.eq_of_subset_of_card_le
+      · intro z hz
+        obtain ⟨u, hu, rfl⟩ := Finset.mem_map.1 hz
+        exact hinv u hu
+      · rw [Finset.card_map]
+    rw [← hsym B hBc, hmap]
+  have hfib := Finset.card_eq_sum_card_fiberwise (f := colExt c) (s := P.filter (fun B => sng g B = 0))
+    (t := Finset.univ.filter (fun i => γ i = i)) (by
+      intro B hB
+      exact Finset.mem_coe.2 (Finset.mem_filter.2 ⟨Finset.mem_univ _, hfixcol B hB⟩))
+  rw [hN] at hfib
+  calc (k + 1) * k.choose (k / 2)
+      = ∑ i ∈ Finset.univ.filter (fun i => γ i = i),
+          (k + 1) * ((P.filter (fun B => sng g B = 0)).filter (fun B => colExt c B = i)).card := by
+        rw [← Finset.mul_sum, ← hfib]
+    _ ≤ ∑ i ∈ Finset.univ.filter (fun i => γ i = i), (2 ^ k + k.choose (k / 2)) := by
+        apply Finset.sum_le_sum
+        intro i _
+        calc (k + 1) * ((P.filter (fun B => sng g B = 0)).filter (fun B => colExt c B = i)).card
+            = (k + 1) * ((Finset.univ.filter (fun B : Finset (Fin (2 * k)) =>
+              B.card = k ∧ colExt c B = i)).filter (fun B => sng g B = 0)).card := by
+              congr 2
+              ext B
+              simp only [hP, Finset.mem_filter, Finset.mem_powersetCard, Finset.subset_univ,
+                true_and, Finset.mem_univ]
+              tauto
+          _ ≤ 2 ^ k + k.choose (k / 2) := hclass i
+    _ = (Finset.univ.filter (fun i => γ i = i)).card * (2 ^ k + k.choose (k / 2)) := by
+        rw [Finset.sum_const, smul_eq_mul]
+
+/-- **Corollary 12.4 at k = 18.** A fixed-point-free involutory symmetry of a coloring with
+`P(18)` fixes at least three colors. -/
+theorem fpf_involution_fixed_colors_k18
+    (c : {s : Finset (Fin (2 * 18)) // s.card = 18} → Fin (18 + 1))
+    (hc : ∀ A : Finset (Fin (2 * 18)), A.card = 18 + 1 →
+      (Finset.image c {s : {s : Finset (Fin (2 * 18)) // s.card = 18} | s.val ⊂ A}) =
+        (Finset.univ : Finset (Fin (18 + 1))))
+    (g : Equiv.Perm (Fin (2 * 18))) (γ : Fin (18 + 1) → Fin (18 + 1))
+    (hsym : IsSymm (colExt c) 18 g γ) (hg : g ^ 2 = 1) (hfpf : ∀ x, g x ≠ x) :
+    3 ≤ (Finset.univ.filter (fun i => γ i = i)).card := by
+  have h := fpf_involution_fixed_colors (by norm_num) (by norm_num) c hc g γ hsym hg hfpf
+    (fun s => (-1 : ℚ) ^ (s / 2) / (18 * ((8 : ℕ).choose (s / 2) : ℚ)))
+    (by
+      intro s hs hev
+      interval_cases s <;> first | omega | norm_num [Nat.choose])
+  have hC : (18 : ℕ).choose (18 / 2) = 48620 := by decide +kernel
+  rw [hC] at h
+  omega
 
 /-- Weights for `m = 17` (`k = 18`). -/
 def w1_17 : ℕ → ℚ
