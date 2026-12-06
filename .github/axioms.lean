@@ -47,6 +47,7 @@ import problems.rivera_kth_roots.lean.main
 #print axioms Erdos835.types16_admissible
 #print axioms Erdos835.types18_admissible
 #print axioms Erdos835.no_fpf_involution_normalizing
+#print axioms Erdos835.fixed_points_residue
 #print axioms Erdos835.involution_fixed_le_two
 #print axioms Erdos835.involution_fpf_of_ne_two
 #print axioms Erdos835.involution_fpf_k22

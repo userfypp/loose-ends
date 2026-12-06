@@ -579,6 +579,38 @@ theorem prime_types_k18'
 
 end Tables
 
+section Residue
+
+variable {α κ : Type*} [Fintype α] [DecidableEq α] [Fintype κ] [DecidableEq κ]
+  {col : Finset α → κ} {k : ℕ} {g : Equiv.Perm α} {γ : κ → κ} {q : ℕ}
+
+/-- **Corollary 14.3.** Let `s₀ = (k - 1) % q + 1` be the least positive residue of `k` modulo `q`.
+A symmetry `g ≠ 1` of prime order `q` fixes at most `s₀` points, or exactly `2 s₀` points and
+then exactly `s₀ + 1` colors. -/
+theorem fixed_points_residue (hα : Fintype.card α = 2 * k) (hκ : Fintype.card κ = k + 1)
+    (hk : 1 ≤ k) (hinj : ExtInj col k) (hsym : IsSymm col k g γ) (hq : q.Prime)
+    (hg : g ^ q = 1) (hg1 : g ≠ 1) :
+    (Finset.univ.filter (fun x => g x = x)).card ≤ (k - 1) % q + 1 ∨
+      ((Finset.univ.filter (fun x => g x = x)).card = 2 * ((k - 1) % q + 1) ∧
+        (Finset.univ.filter (fun i => γ i = i)).card = (k - 1) % q + 1 + 1) := by
+  set e := (Finset.univ.filter (fun x => g x = x)).card with he
+  by_cases hle : e ≤ (k - 1) % q + 1
+  · exact Or.inl hle
+  right
+  have hek := (fixed_points_le_prime hα hκ hinj hsym hq hg hg1).1
+  have hsupp : e + g.support.card = 2 * k := by rw [he, card_fixed_add_support, hα]
+  have hdiv : (k - 1) / q * q + ((k - 1) % q + 1) = k := by
+    have := Nat.div_add_mod (k - 1) q
+    rw [mul_comm] at this
+    omega
+  obtain ⟨I, hI, hInf, hIc⟩ := exists_invariant_cycles (g := g) hq hg (i := (k - 1) / q)
+    (by omega)
+  have h := fixed_points_steiner hα hκ hinj hsym hI hInf (s := (k - 1) % q + 1) (by omega)
+    (by omega) (by omega)
+  exact ⟨h.1, h.2.1⟩
+
+end Residue
+
 section Involutions
 
 /-- **Involutions with at least four fixed points.** For even `k ≥ 6`, an involutory symmetry
