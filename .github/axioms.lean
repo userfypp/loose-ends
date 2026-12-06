@@ -16,6 +16,8 @@ import problems.rivera_kth_roots.lean.main
 #print axioms Erdos835.steiner_of_property
 #print axioms Erdos835.not_property_10
 #print axioms Erdos835.not_property_12
+#print axioms Erdos835.fixed_points_steiner
+#print axioms Erdos835.symmetry_order_five
 #print axioms Txgraffiti3.main
 #print axioms Txgraffiti3.exists_regular_counterexample
 #print axioms Txgraffiti3.not_statement

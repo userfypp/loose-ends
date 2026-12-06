@@ -1,6 +1,7 @@
 module
 
 public import problems.erdos_0835.lean.coloring
+public import problems.erdos_0835.lean.symmetry
 
 /-!
 # Erdős #835: partial result
