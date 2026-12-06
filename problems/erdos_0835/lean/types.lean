@@ -3,6 +3,7 @@ module
 public import problems.erdos_0835.lean.fixed_bound
 public import problems.erdos_0835.lean.pair_count
 public import Mathlib.Data.Nat.Choose.Sum
+public import Mathlib.Tactic.FieldSimp
 
 /-!
 # Erdős #835: the types of symmetries of prime order (Theorem 6.1)
@@ -740,5 +741,292 @@ theorem no_involution_normalizing_k46
     (involution_fpf_k46 c hc σ δ hσs hσ hσ1) hnorm
 
 end Involutions
+
+section TwoFixed
+
+/-- The weights `w(2j+1) = (-1)^j / (k C(k/2 - 1, j))` of Proposition 12.3. -/
+def mweight (k s : ℕ) : ℚ := (-1 : ℚ) ^ (s / 2) / ((k : ℚ) * ((k / 2 - 1).choose (s / 2) : ℚ))
+
+/-- For `k ≡ 2 (mod 4)` the weights `mweight k` give `F(s) = [s = k] + [s = 0]`. -/
+theorem mweight_spec {k : ℕ} (hk : 6 ≤ k) (hk4 : k % 4 = 2) (s : ℕ) (hs : s ≤ k)
+    (hev : s % 2 = 0) :
+    (s : ℚ) * mweight k (s - 1) + ((k - s : ℕ) : ℚ) * mweight k (s + 1) =
+      (if s = k then 1 else 0) + (if s = 0 then 1 else 0) := by
+  set n := k / 2 - 1 with hn
+  have hkn : k = 2 * n + 2 := by omega
+  have hneven : Even n := ⟨n / 2, by omega⟩
+  have hk0 : (k : ℚ) ≠ 0 := by positivity
+  obtain ⟨j, rfl⟩ : ∃ j, s = 2 * j := ⟨s / 2, by omega⟩
+  rcases Nat.eq_zero_or_pos j with rfl | hj
+  · -- s = 0
+    simp only [mweight, Nat.mul_zero, Nat.zero_sub, Nat.cast_zero, zero_mul, zero_add,
+      Nat.sub_zero, show (0 + 1) / 2 = 0 by rfl, Nat.choose_zero_right, pow_zero, Nat.cast_one,
+      mul_one, show (0 : ℕ) ≠ k by omega, ite_false, ite_true]
+    exact mul_one_div_cancel hk0
+  by_cases hjn : j = n + 1
+  · -- s = k
+    subst hjn
+    have h3 : 2 * (n + 1) = k := by omega
+    rw [h3]
+    have h1 : (k - 1) / 2 = n := by omega
+    simp only [mweight, h1, Nat.sub_self, Nat.cast_zero, zero_mul, add_zero, ← hn,
+      Nat.choose_self, Nat.cast_one, mul_one, ite_true, show k ≠ 0 by omega, ite_false,
+      hneven.neg_one_pow]
+    exact mul_one_div_cancel hk0
+  · -- 1 ≤ j ≤ n: the two terms cancel
+    obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
+    have hin : i + 1 ≤ n := by omega
+    have h1 : (2 * (i + 1) - 1) / 2 = i := by omega
+    have h2 : (2 * (i + 1) + 1) / 2 = i + 1 := by omega
+    have h3 : ((k - 2 * (i + 1) : ℕ) : ℚ) = 2 * ((n : ℚ) - i) := by
+      rw [show k - 2 * (i + 1) = 2 * (n - i) by omega]; push_cast [show i ≤ n by omega]; ring
+    have key : ((n.choose (i + 1) : ℕ) : ℚ) * ((i : ℚ) + 1) = (n.choose i : ℚ) * ((n : ℚ) - i) := by
+      have := Nat.choose_succ_right_eq n i
+      have h : ((n.choose (i + 1) * (i + 1) : ℕ) : ℚ) = ((n.choose i * (n - i) : ℕ) : ℚ) := by
+        rw [this]
+      push_cast [show i ≤ n by omega] at h
+      exact h
+    have hc0 : (n.choose i : ℚ) ≠ 0 := by
+      exact_mod_cast (Nat.choose_pos (by omega)).ne'
+    have hc1 : (n.choose (i + 1) : ℚ) ≠ 0 := by
+      exact_mod_cast (Nat.choose_pos hin).ne'
+    simp only [mweight, h1, h2, h3, ← hn, show 2 * (i + 1) ≠ k by omega,
+      show 2 * (i + 1) ≠ 0 by omega, ite_false, add_zero]
+    rw [pow_succ]
+    field_simp
+    push_cast
+    linear_combination (2 : ℚ) * (-1) ^ i * key
+
+/-- `2 ^ k < k C(k, k/2)` for `k ≥ 4`. -/
+lemma two_pow_lt_k_central (k : ℕ) (hk : 4 ≤ k) : 2 ^ k < k * k.choose (k / 2) := by
+  have h3 : 3 ≤ k.choose (k / 2) := by
+    have := Nat.choose_le_middle 1 k
+    rw [Nat.choose_one_right] at this
+    omega
+  have hmid : ∑ i ∈ Finset.range (k - 1), k.choose (i + 1) ≤ (k - 1) * k.choose (k / 2) := by
+    have := Finset.sum_le_card_nsmul (Finset.range (k - 1)) (fun i => k.choose (i + 1))
+      (k.choose (k / 2)) (fun i _ => Nat.choose_le_middle _ _)
+    rwa [Finset.card_range, smul_eq_mul] at this
+  have hsum := Nat.sum_range_choose k
+  rw [show k + 1 = (k - 1) + 1 + 1 by omega, Finset.sum_range_succ, Finset.sum_range_succ',
+    Nat.choose_zero_right, show k - 1 + 1 = k by omega, Nat.choose_self] at hsum
+  have : (k - 1) * k.choose (k / 2) + 3 ≤ k * k.choose (k / 2) := by
+    have : k * k.choose (k / 2) = (k - 1) * k.choose (k / 2) + k.choose (k / 2) := by
+      rw [← add_one_mul, Nat.sub_add_cancel (by omega)]
+    omega
+  omega
+
+/-- Proposition 12.3 for one color class, with any fixed-point-free involution `τ` of the points
+(not necessarily a symmetry): for `k ≡ 2 (mod 4)` a class contains at most
+`(2^k + C(k, k/2)) / (k+1)` unions of pairs of `τ`. -/
+theorem class_unions_le {k : ℕ} (hk : 6 ≤ k) (hk4 : k % 4 = 2)
+    (c : {s : Finset (Fin (2 * k)) // s.card = k} → Fin (k + 1))
+    (hc : ∀ A : Finset (Fin (2 * k)), A.card = k + 1 →
+      (Finset.image c {s : {s : Finset (Fin (2 * k)) // s.card = k} | s.val ⊂ A}) =
+        (Finset.univ : Finset (Fin (k + 1))))
+    (τ : Equiv.Perm (Fin (2 * k))) (hτ : ∀ z, τ (τ z) = z) (hτf : ∀ z, τ z ≠ z)
+    (i : Fin (k + 1)) :
+    (k + 1) * ((Finset.univ.filter (fun B : Finset (Fin (2 * k)) =>
+      B.card = k ∧ colExt c B = i)).filter (fun B => sng τ B = 0)).card ≤
+      2 ^ k + k.choose (k / 2) := by
+  have hinj := extInj_of_property hc
+  have hα : Fintype.card (Fin (2 * k)) = 2 * k := Fintype.card_fin _
+  have hκ : Fintype.card (Fin (k + 1)) = k + 1 := Fintype.card_fin _
+  have hH := (half_props hτ (β := Finset.univ) (fun z _ => Finset.mem_univ _)
+    (fun z _ => hτf z)).2
+  rw [Finset.card_univ, hα] at hH
+  have hHk : ((Finset.univ : Finset (Fin (2 * k))).filter (fun z => z < τ z)).card = k := by
+    omega
+  have hT := card_transversals hτ (β := Finset.univ) (fun z _ => Finset.mem_univ _)
+    (fun z _ => hτf z)
+  rw [hHk] at hT
+  have hN := card_unions_of_pairs hτ (β := Finset.univ) (fun z _ => Finset.mem_univ _)
+    (fun z _ => hτf z) (k / 2)
+  rw [hHk, show 2 * (k / 2) = k by omega] at hN
+  have hsplit : ∀ X : Finset (Finset (Fin (2 * k))),
+      ∑ B ∈ X, ((if sng τ B = k then 1 else 0) + (if sng τ B = 0 then 1 else 0) : ℚ) =
+        ((X.filter (fun B => sng τ B = k)).card : ℚ) +
+          ((X.filter (fun B => sng τ B = 0)).card : ℚ) := by
+    intro X
+    rw [Finset.sum_add_distrib, Finset.sum_boole, Finset.sum_boole]
+  have hS := color_class_steiner hα hκ hinj (by omega) i
+  have h := matching_identity hτ hτf (by omega) hα hS _ (mweight k)
+    (fun s hs h => mweight_spec hk hk4 s hs (by omega))
+  rw [hsplit, hsplit, hT, hN] at h
+  have h' : ((k + 1) * (((Finset.univ.filter (fun B : Finset (Fin (2 * k)) =>
+      B.card = k ∧ colExt c B = i)).filter (fun B => sng τ B = k)).card +
+      ((Finset.univ.filter (fun B : Finset (Fin (2 * k)) =>
+      B.card = k ∧ colExt c B = i)).filter (fun B => sng τ B = 0)).card) : ℕ) =
+      2 ^ k + k.choose (k / 2) := by
+    exact_mod_cast h
+  rw [← h', mul_add]
+  omega
+
+/-- **Corollary 12.2 for every `k ≡ 2 (mod 4)`.** No involutory symmetry has exactly two fixed
+points. With two fixed points `x, y` there is exactly one fixed color (Theorem 6.1(1)); every
+union of pairs of `τ = g (x y)`, a fixed-point-free involution, is `g`-invariant and so has that
+color, which contradicts `class_unions_le` because `k C(k, k/2) > 2^k`. -/
+theorem no_involution_two_fixed_gen {k : ℕ} (hk : 6 ≤ k) (hk4 : k % 4 = 2)
+    (c : {s : Finset (Fin (2 * k)) // s.card = k} → Fin (k + 1))
+    (hc : ∀ A : Finset (Fin (2 * k)), A.card = k + 1 →
+      (Finset.image c {s : {s : Finset (Fin (2 * k)) // s.card = k} | s.val ⊂ A}) =
+        (Finset.univ : Finset (Fin (k + 1))))
+    (g : Equiv.Perm (Fin (2 * k))) (γ : Fin (k + 1) → Fin (k + 1))
+    (hsym : IsSymm (colExt c) k g γ) (hg : g ^ 2 = 1) :
+    (Finset.univ.filter (fun x => g x = x)).card ≠ 2 := by
+  intro h2
+  have hinj := extInj_of_property hc
+  have hα : Fintype.card (Fin (2 * k)) = 2 * k := Fintype.card_fin _
+  have hκ : Fintype.card (Fin (k + 1)) = k + 1 := Fintype.card_fin _
+  have hgg : ∀ z, g (g z) = z := fun z => by
+    rw [← Equiv.Perm.mul_apply, ← pow_two, hg, Equiv.Perm.one_apply]
+  obtain ⟨x, y, hxy, hxyeq⟩ := Finset.card_eq_two.1 h2
+  have hfix : ∀ z, g z = z ↔ z = x ∨ z = y := fun z => by
+    have : z ∈ Finset.univ.filter (fun x => g x = x) ↔ z ∈ ({x, y} : Finset _) := by rw [hxyeq]
+    simpa using this
+  have hgx : g x = x := (hfix x).2 (Or.inl rfl)
+  have hgy : g y = y := (hfix y).2 (Or.inr rfl)
+  -- exactly one fixed color
+  have hsupp : 2 + g.support.card = 2 * k := by
+    have := card_fixed_add_support (g := g)
+    rw [h2, hα] at this
+    exact this
+  obtain ⟨K, hK, hKc, hKf, -, -⟩ := exists_invariant_type (g := g) Nat.prime_two hg
+    (j := k / 2) (t := 1) (by omega) (by omega)
+  have hF := fixedColors_card_del hκ (by omega) hinj hsym hK (by rw [hKc]; omega)
+  rw [hKf] at hF
+  obtain ⟨i0, hi0⟩ := Finset.card_eq_one.1 hF
+  -- the fixed-point-free involution `τ`
+  set τ : Equiv.Perm (Fin (2 * k)) := g * Equiv.swap x y with hτdef
+  have hτapp : ∀ z, τ z = g (Equiv.swap x y z) := fun z => rfl
+  have hτ : ∀ z, τ (τ z) = z := by
+    intro z
+    rw [hτapp, hτapp]
+    by_cases hzx : z = x
+    · subst hzx; rw [Equiv.swap_apply_left, hgy, Equiv.swap_apply_right, hgx]
+    by_cases hzy : z = y
+    · subst hzy; rw [Equiv.swap_apply_right, hgx, Equiv.swap_apply_left, hgy]
+    rw [Equiv.swap_apply_of_ne_of_ne hzx hzy]
+    have h1 : g z ≠ x := fun h => hzx (by rw [← hgg z, h, hgx])
+    have h2 : g z ≠ y := fun h => hzy (by rw [← hgg z, h, hgy])
+    rw [Equiv.swap_apply_of_ne_of_ne h1 h2, hgg]
+  have hτf : ∀ z, τ z ≠ z := by
+    intro z
+    rw [hτapp]
+    by_cases hzx : z = x
+    · subst hzx; rw [Equiv.swap_apply_left, hgy]; exact Ne.symm hxy
+    by_cases hzy : z = y
+    · subst hzy; rw [Equiv.swap_apply_right, hgx]; exact hxy
+    rw [Equiv.swap_apply_of_ne_of_ne hzx hzy]
+    intro h
+    rcases (hfix z).1 h with h | h
+    · exact hzx h
+    · exact hzy h
+  -- every union of pairs of `τ` has color `i0`
+  have hcol : ∀ B : Finset (Fin (2 * k)), B.card = k → sng τ B = 0 → colExt c B = i0 := by
+    intro B hBc hB0
+    have hclosed : ∀ u ∈ B, τ u ∈ B := by
+      intro u hu
+      by_contra h
+      have : u ∈ B.filter (fun z => τ z ∉ B) := Finset.mem_filter.2 ⟨hu, h⟩
+      rw [sng, Finset.card_eq_zero] at hB0
+      rw [hB0] at this
+      exact Finset.notMem_empty _ this
+    have hginv : ∀ u ∈ B, g u ∈ B := by
+      intro u hu
+      by_cases hux : u = x
+      · rw [hux, hgx]; exact hux ▸ hu
+      by_cases huy : u = y
+      · rw [huy, hgy]; exact huy ▸ hu
+      have := hclosed u hu
+      rwa [hτapp, Equiv.swap_apply_of_ne_of_ne hux huy] at this
+    have hmap : B.map g.toEmbedding = B := by
+      apply Finset.eq_of_subset_of_card_le
+      · intro z hz
+        obtain ⟨u, hu, rfl⟩ := Finset.mem_map.1 hz
+        exact hginv u hu
+      · rw [Finset.card_map]
+    have hfixed : γ (colExt c B) = colExt c B := by rw [← hsym B hBc, hmap]
+    have : colExt c B ∈ Finset.univ.filter (fun i => γ i = i) :=
+      Finset.mem_filter.2 ⟨Finset.mem_univ _, hfixed⟩
+    rw [hi0] at this
+    exact Finset.mem_singleton.1 this
+  -- so the class of `i0` holds all `C(k, k/2)` unions of pairs
+  have hH := (half_props hτ (β := Finset.univ) (fun z _ => Finset.mem_univ _)
+    (fun z _ => hτf z)).2
+  rw [Finset.card_univ, hα] at hH
+  have hHk : ((Finset.univ : Finset (Fin (2 * k))).filter (fun z => z < τ z)).card = k := by
+    omega
+  have hN := card_unions_of_pairs hτ (β := Finset.univ) (fun z _ => Finset.mem_univ _)
+    (fun z _ => hτf z) (k / 2)
+  rw [hHk, show 2 * (k / 2) = k by omega] at hN
+  have heq : (Finset.univ.filter (fun B : Finset (Fin (2 * k)) =>
+      B.card = k ∧ colExt c B = i0)).filter (fun B => sng τ B = 0) =
+      ((Finset.univ : Finset (Fin (2 * k))).powersetCard k).filter (fun B => sng τ B = 0) := by
+    ext B
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_powersetCard,
+      Finset.subset_univ]
+    constructor
+    · rintro ⟨⟨hBc, -⟩, h0⟩; exact ⟨hBc, h0⟩
+    · rintro ⟨hBc, h0⟩; exact ⟨⟨hBc, hcol B hBc h0⟩, h0⟩
+  have hle := class_unions_le hk hk4 c hc τ hτ hτf i0
+  rw [heq, hN] at hle
+  have := two_pow_lt_k_central k (by omega)
+  have : (k + 1) * k.choose (k / 2) = k * k.choose (k / 2) + k.choose (k / 2) := by ring
+  omega
+
+/-- **Every involutory symmetry is fixed-point-free for `k ≡ 2 (mod 4)`.** -/
+theorem involution_fpf_mod4 {k : ℕ} (hk : 6 ≤ k) (hk4 : k % 4 = 2)
+    (c : {s : Finset (Fin (2 * k)) // s.card = k} → Fin (k + 1))
+    (hc : ∀ A : Finset (Fin (2 * k)), A.card = k + 1 →
+      (Finset.image c {s : {s : Finset (Fin (2 * k)) // s.card = k} | s.val ⊂ A}) =
+        (Finset.univ : Finset (Fin (k + 1))))
+    (g : Equiv.Perm (Fin (2 * k))) (γ : Fin (k + 1) → Fin (k + 1))
+    (hsym : IsSymm (colExt c) k g γ) (hg : g ^ 2 = 1) (hg1 : g ≠ 1) : ∀ x, g x ≠ x :=
+  involution_fpf_of_ne_two hk (by omega) c hc g γ hsym hg hg1
+    (no_involution_two_fixed_gen hk hk4 c hc g γ hsym hg)
+
+/-- **No `D_{k+1}` for `k ≡ 2 (mod 4)`.** If `k + 1` is prime, no involutory symmetry normalizes
+a subgroup of order `k + 1`. -/
+theorem no_involution_normalizing_mod4 {k : ℕ} (hk : 6 ≤ k) (hk4 : k % 4 = 2)
+    (hP : (k + 1).Prime)
+    (c : {s : Finset (Fin (2 * k)) // s.card = k} → Fin (k + 1))
+    (hc : ∀ A : Finset (Fin (2 * k)), A.card = k + 1 →
+      (Finset.image c {s : {s : Finset (Fin (2 * k)) // s.card = k} | s.val ⊂ A}) =
+        (Finset.univ : Finset (Fin (k + 1))))
+    (g σ : Equiv.Perm (Fin (2 * k))) (δ : Fin (k + 1) → Fin (k + 1))
+    (hσs : IsSymm (colExt c) k σ δ) (hg : g ^ (k + 1) = 1) (hg1 : g ≠ 1) (hσ : σ ^ 2 = 1)
+    (hσ1 : σ ≠ 1) (hnorm : ∃ j : ℕ, σ * g * σ⁻¹ = g ^ j) : False :=
+  no_fpf_involution_normalizing (by omega) hP g σ hg hg1 hσ
+    (involution_fpf_mod4 hk hk4 c hc σ δ hσs hσ hσ1) hnorm
+
+/-- **Involutions for `k ≢ 0 (mod 8)`.** For even `k ≥ 6` with `k ≢ 0 (mod 8)`, every involutory
+symmetry is fixed-point-free (Corollaries 10.4, 10.5 and 12.2). -/
+theorem involution_fpf_all {k : ℕ} (hk : 6 ≤ k) (hkev : k % 2 = 0) (hk8 : k % 8 ≠ 0)
+    (c : {s : Finset (Fin (2 * k)) // s.card = k} → Fin (k + 1))
+    (hc : ∀ A : Finset (Fin (2 * k)), A.card = k + 1 →
+      (Finset.image c {s : {s : Finset (Fin (2 * k)) // s.card = k} | s.val ⊂ A}) =
+        (Finset.univ : Finset (Fin (k + 1))))
+    (g : Equiv.Perm (Fin (2 * k))) (γ : Fin (k + 1) → Fin (k + 1))
+    (hsym : IsSymm (colExt c) k g γ) (hg : g ^ 2 = 1) (hg1 : g ≠ 1) : ∀ x, g x ≠ x := by
+  by_cases h4 : k % 4 = 2
+  · exact involution_fpf_mod4 hk h4 c hc g γ hsym hg hg1
+  · exact involution_fpf hk (by omega) c hc g γ hsym hg hg1
+
+/-- **No dihedral group `D_{k+1}` for `k ≢ 0 (mod 8)`.** For even `k ≥ 6` with `k ≢ 0 (mod 8)` and
+`k + 1` prime, no involutory symmetry normalizes a subgroup of order `k + 1`. -/
+theorem no_dihedral {k : ℕ} (hk : 6 ≤ k) (hkev : k % 2 = 0) (hk8 : k % 8 ≠ 0)
+    (hP : (k + 1).Prime)
+    (c : {s : Finset (Fin (2 * k)) // s.card = k} → Fin (k + 1))
+    (hc : ∀ A : Finset (Fin (2 * k)), A.card = k + 1 →
+      (Finset.image c {s : {s : Finset (Fin (2 * k)) // s.card = k} | s.val ⊂ A}) =
+        (Finset.univ : Finset (Fin (k + 1))))
+    (g σ : Equiv.Perm (Fin (2 * k))) (δ : Fin (k + 1) → Fin (k + 1))
+    (hσs : IsSymm (colExt c) k σ δ) (hg : g ^ (k + 1) = 1) (hg1 : g ≠ 1) (hσ : σ ^ 2 = 1)
+    (hσ1 : σ ≠ 1) (hnorm : ∃ j : ℕ, σ * g * σ⁻¹ = g ^ j) : False :=
+  no_fpf_involution_normalizing hkev hP g σ hg hg1 hσ
+    (involution_fpf_all hk hkev hk8 c hc σ δ hσs hσ hσ1) hnorm
+
+end TwoFixed
 
 end Erdos835
