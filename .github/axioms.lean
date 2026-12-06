@@ -46,6 +46,15 @@ import problems.rivera_kth_roots.lean.main
 #print axioms Erdos835.prime_types_k18'
 #print axioms Erdos835.types16_admissible
 #print axioms Erdos835.types18_admissible
+#print axioms Erdos835.no_fpf_involution_normalizing
+#print axioms Erdos835.involution_fixed_le_two
+#print axioms Erdos835.involution_fpf_of_ne_two
+#print axioms Erdos835.involution_fpf_k22
+#print axioms Erdos835.involution_fpf_k30
+#print axioms Erdos835.involution_fpf_k46
+#print axioms Erdos835.no_involution_normalizing_k22
+#print axioms Erdos835.no_involution_normalizing_k30
+#print axioms Erdos835.no_involution_normalizing_k46
 #print axioms Txgraffiti3.main
 #print axioms Txgraffiti3.exists_regular_counterexample
 #print axioms Txgraffiti3.not_statement

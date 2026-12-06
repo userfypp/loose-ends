@@ -579,4 +579,134 @@ theorem prime_types_k18'
 
 end Tables
 
+section Involutions
+
+/-- **Involutions with at least four fixed points.** For even `k ≥ 6`, an involutory symmetry
+`g ≠ 1` fixes 0 or 2 points. Section 14 with `s = 2` forces exactly 4 fixed points, and then
+invariant `(k+1)`-sets with one and with three fixed points would give 1 and 3 fixed colors
+(Theorem 6.1(1)). -/
+theorem involution_fixed_le_two {k : ℕ} (hk : 6 ≤ k) (hkev : k % 2 = 0)
+    (c : {s : Finset (Fin (2 * k)) // s.card = k} → Fin (k + 1))
+    (hc : ∀ A : Finset (Fin (2 * k)), A.card = k + 1 →
+      (Finset.image c {s : {s : Finset (Fin (2 * k)) // s.card = k} | s.val ⊂ A}) =
+        (Finset.univ : Finset (Fin (k + 1))))
+    (g : Equiv.Perm (Fin (2 * k))) (γ : Fin (k + 1) → Fin (k + 1))
+    (hsym : IsSymm (colExt c) k g γ) (hg : g ^ 2 = 1) (hg1 : g ≠ 1) :
+    (Finset.univ.filter (fun x => g x = x)).card ≤ 2 := by
+  have hinj := extInj_of_property hc
+  have hα : Fintype.card (Fin (2 * k)) = 2 * k := Fintype.card_fin _
+  have hκ : Fintype.card (Fin (k + 1)) = k + 1 := Fintype.card_fin _
+  set e := (Finset.univ.filter (fun x => g x = x)).card with he
+  have hsupp : e + g.support.card = 2 * k := by rw [he, card_fixed_add_support, hα]
+  obtain ⟨n, hn⟩ := card_support_eq_mul Nat.prime_two hg
+  have hle := (fixed_points_le_prime hα hκ hinj hsym Nat.prime_two hg hg1).1
+  by_contra h3
+  -- Section 14 with `s = 2`: `e = 4`
+  obtain ⟨I, hI, hInf, hIc⟩ := exists_invariant_cycles (g := g) Nat.prime_two hg
+    (i := (k - 2) / 2) (by omega)
+  have he4 := (fixed_points_steiner hα hκ hinj hsym hI hInf (s := 2) (by omega) (by omega)
+    (by omega)).1
+  -- invariant `(k+1)`-sets with one and with three fixed points
+  obtain ⟨K1, hK1, hK1c, hK1f, -, -⟩ := exists_invariant_type (g := g) Nat.prime_two hg
+    (j := k / 2) (t := 1) (by omega) (by omega)
+  obtain ⟨K3, hK3, hK3c, hK3f, -, -⟩ := exists_invariant_type (g := g) Nat.prime_two hg
+    (j := (k - 2) / 2) (t := 3) (by omega) (by omega)
+  have f1 := fixedColors_card_del hκ (by omega) hinj hsym hK1 (by rw [hK1c]; omega)
+  have f3 := fixedColors_card_del hκ (by omega) hinj hsym hK3 (by rw [hK3c]; omega)
+  rw [hK1f] at f1
+  rw [hK3f] at f3
+  omega
+
+/-- If no involutory symmetry has exactly two fixed points, every involutory symmetry is
+fixed-point-free. -/
+theorem involution_fpf_of_ne_two {k : ℕ} (hk : 6 ≤ k) (hkev : k % 2 = 0)
+    (c : {s : Finset (Fin (2 * k)) // s.card = k} → Fin (k + 1))
+    (hc : ∀ A : Finset (Fin (2 * k)), A.card = k + 1 →
+      (Finset.image c {s : {s : Finset (Fin (2 * k)) // s.card = k} | s.val ⊂ A}) =
+        (Finset.univ : Finset (Fin (k + 1))))
+    (g : Equiv.Perm (Fin (2 * k))) (γ : Fin (k + 1) → Fin (k + 1))
+    (hsym : IsSymm (colExt c) k g γ) (hg : g ^ 2 = 1) (hg1 : g ≠ 1)
+    (h2 : (Finset.univ.filter (fun x => g x = x)).card ≠ 2) : ∀ x, g x ≠ x := by
+  have hle := involution_fixed_le_two hk hkev c hc g γ hsym hg hg1
+  have hα : Fintype.card (Fin (2 * k)) = 2 * k := Fintype.card_fin _
+  have hsupp : (Finset.univ.filter (fun x => g x = x)).card + g.support.card = 2 * k := by
+    rw [card_fixed_add_support, hα]
+  obtain ⟨n, hn⟩ := card_support_eq_mul Nat.prime_two hg
+  have he0 : (Finset.univ.filter (fun x => g x = x)).card = 0 := by omega
+  intro x hx
+  rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff] at he0
+  exact he0 (Finset.mem_univ x) hx
+
+/-- **Corollary 12.5 at k = 22.** Every involutory symmetry is fixed-point-free, and the symmetry
+group contains no `D_23`. -/
+theorem involution_fpf_k22
+    (c : {s : Finset (Fin (2 * 22)) // s.card = 22} → Fin (22 + 1))
+    (hc : ∀ A : Finset (Fin (2 * 22)), A.card = 22 + 1 →
+      (Finset.image c {s : {s : Finset (Fin (2 * 22)) // s.card = 22} | s.val ⊂ A}) =
+        (Finset.univ : Finset (Fin (22 + 1))))
+    (g : Equiv.Perm (Fin (2 * 22))) (γ : Fin (22 + 1) → Fin (22 + 1))
+    (hsym : IsSymm (colExt c) 22 g γ) (hg : g ^ 2 = 1) (hg1 : g ≠ 1) : ∀ x, g x ≠ x :=
+  involution_fpf_of_ne_two (by norm_num) (by norm_num) c hc g γ hsym hg hg1
+    (no_involution_two_fixed_k22 c hc g γ hsym hg)
+
+/-- **Corollary 12.5 at k = 30.** -/
+theorem involution_fpf_k30
+    (c : {s : Finset (Fin (2 * 30)) // s.card = 30} → Fin (30 + 1))
+    (hc : ∀ A : Finset (Fin (2 * 30)), A.card = 30 + 1 →
+      (Finset.image c {s : {s : Finset (Fin (2 * 30)) // s.card = 30} | s.val ⊂ A}) =
+        (Finset.univ : Finset (Fin (30 + 1))))
+    (g : Equiv.Perm (Fin (2 * 30))) (γ : Fin (30 + 1) → Fin (30 + 1))
+    (hsym : IsSymm (colExt c) 30 g γ) (hg : g ^ 2 = 1) (hg1 : g ≠ 1) : ∀ x, g x ≠ x :=
+  involution_fpf_of_ne_two (by norm_num) (by norm_num) c hc g γ hsym hg hg1
+    (no_involution_two_fixed_k30 c hc g γ hsym hg)
+
+/-- **Corollary 12.5 at k = 46.** -/
+theorem involution_fpf_k46
+    (c : {s : Finset (Fin (2 * 46)) // s.card = 46} → Fin (46 + 1))
+    (hc : ∀ A : Finset (Fin (2 * 46)), A.card = 46 + 1 →
+      (Finset.image c {s : {s : Finset (Fin (2 * 46)) // s.card = 46} | s.val ⊂ A}) =
+        (Finset.univ : Finset (Fin (46 + 1))))
+    (g : Equiv.Perm (Fin (2 * 46))) (γ : Fin (46 + 1) → Fin (46 + 1))
+    (hsym : IsSymm (colExt c) 46 g γ) (hg : g ^ 2 = 1) (hg1 : g ≠ 1) : ∀ x, g x ≠ x :=
+  involution_fpf_of_ne_two (by norm_num) (by norm_num) c hc g γ hsym hg hg1
+    (no_involution_two_fixed_k46 c hc g γ hsym hg)
+
+/-- **No `D_23` at k = 22.** No involutory symmetry normalizes a subgroup of order 23. -/
+theorem no_involution_normalizing_k22
+    (c : {s : Finset (Fin (2 * 22)) // s.card = 22} → Fin (22 + 1))
+    (hc : ∀ A : Finset (Fin (2 * 22)), A.card = 22 + 1 →
+      (Finset.image c {s : {s : Finset (Fin (2 * 22)) // s.card = 22} | s.val ⊂ A}) =
+        (Finset.univ : Finset (Fin (22 + 1))))
+    (g σ : Equiv.Perm (Fin (2 * 22))) (δ : Fin (22 + 1) → Fin (22 + 1))
+    (hσs : IsSymm (colExt c) 22 σ δ) (hg : g ^ (22 + 1) = 1) (hg1 : g ≠ 1) (hσ : σ ^ 2 = 1)
+    (hσ1 : σ ≠ 1) (hnorm : ∃ j : ℕ, σ * g * σ⁻¹ = g ^ j) : False :=
+  no_fpf_involution_normalizing (by norm_num) (by norm_num) g σ hg hg1 hσ
+    (involution_fpf_k22 c hc σ δ hσs hσ hσ1) hnorm
+
+/-- **No `D_31` at k = 30.** -/
+theorem no_involution_normalizing_k30
+    (c : {s : Finset (Fin (2 * 30)) // s.card = 30} → Fin (30 + 1))
+    (hc : ∀ A : Finset (Fin (2 * 30)), A.card = 30 + 1 →
+      (Finset.image c {s : {s : Finset (Fin (2 * 30)) // s.card = 30} | s.val ⊂ A}) =
+        (Finset.univ : Finset (Fin (30 + 1))))
+    (g σ : Equiv.Perm (Fin (2 * 30))) (δ : Fin (30 + 1) → Fin (30 + 1))
+    (hσs : IsSymm (colExt c) 30 σ δ) (hg : g ^ (30 + 1) = 1) (hg1 : g ≠ 1) (hσ : σ ^ 2 = 1)
+    (hσ1 : σ ≠ 1) (hnorm : ∃ j : ℕ, σ * g * σ⁻¹ = g ^ j) : False :=
+  no_fpf_involution_normalizing (by norm_num) (by norm_num) g σ hg hg1 hσ
+    (involution_fpf_k30 c hc σ δ hσs hσ hσ1) hnorm
+
+/-- **No `D_47` at k = 46.** -/
+theorem no_involution_normalizing_k46
+    (c : {s : Finset (Fin (2 * 46)) // s.card = 46} → Fin (46 + 1))
+    (hc : ∀ A : Finset (Fin (2 * 46)), A.card = 46 + 1 →
+      (Finset.image c {s : {s : Finset (Fin (2 * 46)) // s.card = 46} | s.val ⊂ A}) =
+        (Finset.univ : Finset (Fin (46 + 1))))
+    (g σ : Equiv.Perm (Fin (2 * 46))) (δ : Fin (46 + 1) → Fin (46 + 1))
+    (hσs : IsSymm (colExt c) 46 σ δ) (hg : g ^ (46 + 1) = 1) (hg1 : g ≠ 1) (hσ : σ ^ 2 = 1)
+    (hσ1 : σ ≠ 1) (hnorm : ∃ j : ℕ, σ * g * σ⁻¹ = g ^ j) : False :=
+  no_fpf_involution_normalizing (by norm_num) (by norm_num) g σ hg hg1 hσ
+    (involution_fpf_k46 c hc σ δ hσs hσ hσ1) hnorm
+
+end Involutions
+
 end Erdos835

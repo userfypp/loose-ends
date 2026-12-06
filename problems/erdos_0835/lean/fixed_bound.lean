@@ -248,21 +248,11 @@ theorem involution_fpf {k : ℕ} (hk : 6 ≤ k) (hk8 : k % 8 = 2 ∨ k % 8 = 4)
     have := heq (by omega)
     omega
 
-/-- **No dihedral symmetry groups for `k ≡ 2, 4 (mod 8)`.** Let `k ≥ 6`, `k ≡ 2, 4 (mod 8)`, and
-let `g ≠ 1` be any permutation of the points with `g ^ (k + 1) = 1`, `k + 1` prime. No involutory
-symmetry `σ ≠ 1` normalizes `⟨g⟩`: it would preserve the `(k+1)`-cycle of `g` and so fix a point
-of it. In particular the symmetry group contains no dihedral group `D_{k+1}`. -/
-theorem no_involution_normalizing {k : ℕ} (hk : 6 ≤ k) (hk8 : k % 8 = 2 ∨ k % 8 = 4)
-    (hP : (k + 1).Prime)
-    (c : {s : Finset (Fin (2 * k)) // s.card = k} → Fin (k + 1))
-    (hc : ∀ A : Finset (Fin (2 * k)), A.card = k + 1 →
-      (Finset.image c {s : {s : Finset (Fin (2 * k)) // s.card = k} | s.val ⊂ A}) =
-        (Finset.univ : Finset (Fin (k + 1))))
-    (g σ : Equiv.Perm (Fin (2 * k))) (δ : Fin (k + 1) → Fin (k + 1))
-    (hσs : IsSymm (colExt c) k σ δ)
-    (hg : g ^ (k + 1) = 1) (hg1 : g ≠ 1) (hσ : σ ^ 2 = 1) (hσ1 : σ ≠ 1)
-    (hnorm : ∃ j : ℕ, σ * g * σ⁻¹ = g ^ j) : False := by
-  have hfpf := involution_fpf hk hk8 c hc σ δ hσs hσ hσ1
+/-- A fixed-point-free involution `σ` does not normalize `⟨g⟩` when `g ≠ 1` has prime order
+`k + 1`: it would preserve the `(k+1)`-cycle of `g`, a set of odd size, and so fix a point of it. -/
+theorem no_fpf_involution_normalizing {k : ℕ} (hkev : k % 2 = 0) (hP : (k + 1).Prime)
+    (g σ : Equiv.Perm (Fin (2 * k))) (hg : g ^ (k + 1) = 1) (hg1 : g ≠ 1) (hσ : σ ^ 2 = 1)
+    (hfpf : ∀ x, σ x ≠ x) (hnorm : ∃ j : ℕ, σ * g * σ⁻¹ = g ^ j) : False := by
   obtain ⟨j, hj⟩ := hnorm
   obtain ⟨m, hm⟩ := card_support_eq_mul hP hg
   set O := g.support with hO
@@ -297,5 +287,22 @@ theorem no_involution_normalizing {k : ℕ} (hk : 6 ≤ k) (hk8 : k % 8 = 2 ∨ 
   obtain ⟨x, hx⟩ : (O.filter (fun x => σ x = x)).Nonempty := by
     rw [← Finset.card_pos]; omega
   exact hfpf x (Finset.mem_filter.1 hx).2
+
+/-- **No dihedral symmetry groups for `k ≡ 2, 4 (mod 8)`.** Let `k ≥ 6`, `k ≡ 2, 4 (mod 8)`, and
+let `g ≠ 1` be any permutation of the points with `g ^ (k + 1) = 1`, `k + 1` prime. No involutory
+symmetry `σ ≠ 1` normalizes `⟨g⟩`: it would preserve the `(k+1)`-cycle of `g` and so fix a point
+of it. In particular the symmetry group contains no dihedral group `D_{k+1}`. -/
+theorem no_involution_normalizing {k : ℕ} (hk : 6 ≤ k) (hk8 : k % 8 = 2 ∨ k % 8 = 4)
+    (hP : (k + 1).Prime)
+    (c : {s : Finset (Fin (2 * k)) // s.card = k} → Fin (k + 1))
+    (hc : ∀ A : Finset (Fin (2 * k)), A.card = k + 1 →
+      (Finset.image c {s : {s : Finset (Fin (2 * k)) // s.card = k} | s.val ⊂ A}) =
+        (Finset.univ : Finset (Fin (k + 1))))
+    (g σ : Equiv.Perm (Fin (2 * k))) (δ : Fin (k + 1) → Fin (k + 1))
+    (hσs : IsSymm (colExt c) k σ δ)
+    (hg : g ^ (k + 1) = 1) (hg1 : g ≠ 1) (hσ : σ ^ 2 = 1) (hσ1 : σ ≠ 1)
+    (hnorm : ∃ j : ℕ, σ * g * σ⁻¹ = g ^ j) : False := by
+  exact no_fpf_involution_normalizing (by omega) hP g σ hg hg1 hσ (involution_fpf hk hk8 c hc σ δ hσs hσ hσ1)
+    hnorm
 
 end Erdos835
