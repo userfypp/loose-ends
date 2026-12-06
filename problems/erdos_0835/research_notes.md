@@ -210,6 +210,12 @@ Hence t² ≡ t (mod 4), so t ≡ 0, 1 (mod 4). ∎
 
 *Lean.* `lean/involution.lean` checks Proposition 10.3 (`Erdos835.sts_involution_one_fixed`) and Corollary 10.4 for even k (`Erdos835.involution_fixed_points`), without external hypotheses. The Lean proof uses `fixedColors_card_del` of Section 14 to find a fixed color, through an invariant (k+1)-set with one fixed point, instead of the parity of k+1.
 
+**Corollary 10.5.** Let k ≥ 6 with k ≡ 2 or 4 (mod 8). Every involutory symmetry σ ≠ 1 of a coloring with P(k) is fixed-point-free. If k+1 is prime, no involutory symmetry normalizes a subgroup of order k+1 of Sym(2k); in particular the symmetry group contains no dihedral group D_{k+1}.
+
+*Proof.* The number e of fixed points is even. By Corollary 10.4, e = 0 or e ≥ k. By Proposition 14.1 applied with no cycle and s = k, a symmetry g ≠ 1 of prime order fixes at most k points. With one cycle and s = k − q, it fixes exactly k points only if k = q or k = 2q; for q = 2 this means k ∈ {2, 4}. So e = 0. For the second part, an element g of order k+1 > k is one (k+1)-cycle O and k − 1 fixed points. An involution σ with σgσ⁻¹ ∈ ⟨g⟩ maps O = supp(g) onto supp(σgσ⁻¹) ⊆ O, so it acts on the odd set O and fixes a point of it. ∎
+
+This removes the restriction k ≤ 60 of Corollary 10.4 and does not use Theorem 6.1. For D_{k+1} it gives a second proof of Corollary 10.2 for k ≡ 2, 4 (mod 8). `Erdos835.involution_fpf` and `Erdos835.no_involution_normalizing` in `lean/fixed_bound.lean` check it, with `Erdos835.fixed_points_le_prime` for the bound on fixed points.
+
 Corollary 10.4 gives another proof of the second half of Corollary 10.2. An involution in D_{k+1} fixes one point of the (k+1)-cycle and, by the first half, exactly one point of F. So it has 2 fixed points, which Corollary 10.4 excludes for k ≡ 2, 4 (mod 8). For k = 16 neither corollary applies: reverse STS(19) and the dihedral cyclic LSTS(19) exist (`scripts/dihedral_parity.py` finds both). An SQS(20) with a fixed-point-free involution also exists: the doubling construction of SQS(20) from SQS(10) has one. So these parity arguments do not reach k = 16.
 
 

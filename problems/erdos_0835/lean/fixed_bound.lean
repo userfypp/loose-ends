@@ -211,4 +211,91 @@ theorem prime_order_k16
     have hq2 := hq.two_le
     interval_cases q <;> first | omega | (exfalso; norm_num at hq)
 
+/-- **Corollary 10.4 completed.** For `k ≡ 2, 4 (mod 8)`, `k ≥ 6`, every involutory symmetry
+`g ≠ 1` of a coloring with `P(k)` is fixed-point-free: Corollary 10.4 leaves `0` or at least
+`k - 1` fixed points, and `fixed_points_le_prime` excludes `k - 1` and `k`. -/
+theorem involution_fpf {k : ℕ} (hk : 6 ≤ k) (hk8 : k % 8 = 2 ∨ k % 8 = 4)
+    (c : {s : Finset (Fin (2 * k)) // s.card = k} → Fin (k + 1))
+    (hc : ∀ A : Finset (Fin (2 * k)), A.card = k + 1 →
+      (Finset.image c {s : {s : Finset (Fin (2 * k)) // s.card = k} | s.val ⊂ A}) =
+        (Finset.univ : Finset (Fin (k + 1))))
+    (g : Equiv.Perm (Fin (2 * k))) (γ : Fin (k + 1) → Fin (k + 1))
+    (hsym : IsSymm (colExt c) k g γ) (hg : g ^ 2 = 1) (hg1 : g ≠ 1) : ∀ x, g x ≠ x := by
+  have hinj := extInj_of_property hc
+  have hα : Fintype.card (Fin (2 * k)) = 2 * k := Fintype.card_fin _
+  have hκ : Fintype.card (Fin (k + 1)) = k + 1 := Fintype.card_fin _
+  set e := (Finset.univ.filter (fun x => g x = x)).card with he
+  have hsupp : g.support.card + e = 2 * k := by
+    have := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin (2 * k))))
+      (fun x => g x = x)
+    rw [Finset.card_univ, hα] at this
+    have hs : g.support = Finset.univ.filter (fun x => ¬ g x = x) := by
+      ext x; simp [Equiv.Perm.mem_support]
+    rw [hs, he, add_comm]
+    convert this using 2
+  obtain ⟨n, hn⟩ := card_support_eq_mul Nat.prime_two hg
+  suffices he0 : e = 0 by
+    intro x hx
+    have : x ∈ Finset.univ.filter (fun x => g x = x) := by simp [hx]
+    have := Finset.card_pos.2 ⟨x, this⟩
+    omega
+  by_contra he0
+  have hk2 : Even k := ⟨k / 2, by omega⟩
+  by_cases hlow : e + 2 ≤ k
+  · have := involution_fixed_points hk2 c hc g γ hsym hg (by omega) hlow
+    omega
+  · obtain ⟨hle, heq⟩ := fixed_points_le_prime hα hκ hinj hsym Nat.prime_two hg hg1
+    have := heq (by omega)
+    omega
+
+/-- **No dihedral symmetry groups for `k ≡ 2, 4 (mod 8)`.** Let `k ≥ 6`, `k ≡ 2, 4 (mod 8)`, and
+let `g ≠ 1` be any permutation of the points with `g ^ (k + 1) = 1`, `k + 1` prime. No involutory
+symmetry `σ ≠ 1` normalizes `⟨g⟩`: it would preserve the `(k+1)`-cycle of `g` and so fix a point
+of it. In particular the symmetry group contains no dihedral group `D_{k+1}`. -/
+theorem no_involution_normalizing {k : ℕ} (hk : 6 ≤ k) (hk8 : k % 8 = 2 ∨ k % 8 = 4)
+    (hP : (k + 1).Prime)
+    (c : {s : Finset (Fin (2 * k)) // s.card = k} → Fin (k + 1))
+    (hc : ∀ A : Finset (Fin (2 * k)), A.card = k + 1 →
+      (Finset.image c {s : {s : Finset (Fin (2 * k)) // s.card = k} | s.val ⊂ A}) =
+        (Finset.univ : Finset (Fin (k + 1))))
+    (g σ : Equiv.Perm (Fin (2 * k))) (δ : Fin (k + 1) → Fin (k + 1))
+    (hσs : IsSymm (colExt c) k σ δ)
+    (hg : g ^ (k + 1) = 1) (hg1 : g ≠ 1) (hσ : σ ^ 2 = 1) (hσ1 : σ ≠ 1)
+    (hnorm : ∃ j : ℕ, σ * g * σ⁻¹ = g ^ j) : False := by
+  have hfpf := involution_fpf hk hk8 c hc σ δ hσs hσ hσ1
+  obtain ⟨j, hj⟩ := hnorm
+  obtain ⟨m, hm⟩ := card_support_eq_mul hP hg
+  set O := g.support with hO
+  have hOle : O.card ≤ 2 * k := by
+    have := Finset.card_le_univ O
+    rwa [Fintype.card_fin] at this
+  have hm1 : m = 1 := by
+    have h0 : m ≠ 0 := by
+      intro h0
+      rw [h0, zero_mul, Finset.card_eq_zero, Equiv.Perm.support_eq_empty_iff] at hm
+      exact hg1 hm
+    by_contra h
+    have : 2 * (k + 1) ≤ m * (k + 1) := Nat.mul_le_mul_right _ (by omega)
+    omega
+  rw [hm1, one_mul] at hm
+  have hσO : ∀ x ∈ O, σ x ∈ O := by
+    intro x hx
+    have h1 : σ x ∈ (σ * g * σ⁻¹).support := by
+      rw [Equiv.Perm.support_conj]
+      exact Finset.mem_map_of_mem _ hx
+    rw [hj] at h1
+    exact Equiv.Perm.support_pow_le g j h1
+  have := Fact.mk Nat.prime_two
+  have hσ2 : (⇑σ)^[2] = id := by
+    rw [← Equiv.Perm.coe_pow, hσ]; rfl
+  have hmod := card_modEq_filter_fixed σ hσ2 O hσO
+  rw [hm] at hmod
+  have hodd : (O.filter (fun x => σ x = x)).card % 2 = 1 := by
+    have := hmod.symm
+    unfold Nat.ModEq at this
+    omega
+  obtain ⟨x, hx⟩ : (O.filter (fun x => σ x = x)).Nonempty := by
+    rw [← Finset.card_pos]; omega
+  exact hfpf x (Finset.mem_filter.1 hx).2
+
 end Erdos835
