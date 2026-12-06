@@ -5,6 +5,7 @@ public import problems.erdos_0835.lean.symmetry
 public import problems.erdos_0835.lean.involution
 public import problems.erdos_0835.lean.prime_order
 public import problems.erdos_0835.lean.color_fixing
+public import problems.erdos_0835.lean.pair_count
 
 /-!
 # Erdős #835: partial result

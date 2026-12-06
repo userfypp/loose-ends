@@ -310,6 +310,15 @@ For an automorphism σ of order 2 with fixed point ∞ and transpositions P_i, t
 
 For m ≡ 3 (mod 4) the count r(m) is positive and nothing follows. For m = 3, the Fano plane with the pairs cut out by the lines through a point has r(3) = 4 transversal lines. For m = 5, the unique S(4,5,11) has automorphism group M_11, whose involutions fix 3 points, which agrees with the proposition. For even m the statement is empty: an invariant (m−1)-set then contains ∞ and lies in no invariant block.
 
+*Second proof, by double counting.* For X ⊆ Y∖{∞} let s(X) be the number of points of X whose partner is not in X. Deleting a point of X lowers s by 1 if its partner is outside X and raises s by 1 otherwise. So for any weight w on ℕ,
+$$\sum_{z\in X} w\bigl(s(X\setminus z)\bigr)=s\,w(s-1)+(|X|-s)\,w(s+1),\qquad s=s(X).$$
+Define w₁ on even s ≤ m−1 and w₂ on odd s ≤ m−2 from the top down by
+$$s\,w_1(s-1)+(m-s)\,w_1(s+1)=[s=m]\quad(s\text{ odd}),\qquad s\,w_2(s-1)+(m-1-s)\,w_2(s+1)=w_1(s)\quad(s\text{ even},\ s\ge 2),$$
+and put c₀ = w₁(0) − (m−1)w₂(1). Let A and B be the sums of w₁(s(U)) over all (m−1)-subsets U of Y∖{∞} and of w₂(s(V)) over all (m−2)-subsets V, and let D be the sum of w₁(s(U)) over the U with U ∪ {∞} a block. Each (m−1)-set U lies in exactly one block: U ∪ {∞}, or a block avoiding ∞. Each (m−2)-set V lies in exactly one block through ∞. An (m−1)-set lies in m+1 of the m-subsets of Y∖{∞}, and an (m−2)-set in m+2 of its (m−1)-subsets. Summing the displayed identity over the blocks avoiding ∞, over the blocks through ∞, over all m-subsets and over all (m−1)-subsets of Y∖{∞} gives
+$$r=A-D,\qquad B=D-c_0N_0,\qquad 2^m=(m+1)A,\qquad (m+2)B=A-c_0N_0,$$
+where r is the number of blocks meeting every pair once and N₀ = C(m, h) is the number of unions of h pairs. All of these are blocks through ∞, by hypothesis. Eliminating A, B and D gives (m+2) r = 2^m − c₀ (m+1) C(m, h). The weights depend only on m. `scripts/pair_weights.py` computes them exactly and finds c₀ = (−1)^h for every odd m ≤ 101. (In general this follows by applying the same linear elimination to the formal solution Φ, Ψ of the first proof.) This recovers r(m). The proof uses only double counting, so it is easy to formalize for a given m.
+
+
 **Corollary 12.2.** Let k ≡ 2 (mod 4). A color-permuting involutory symmetry σ of a coloring with P(k) does not have exactly two fixed points. Consequently, for k ≡ 2 (mod 4) no coloring has a dihedral group D_{k+1} of symmetries. For the candidates k = 22, 30, 46, every involutory symmetry is fixed-point-free.
 
 *Proof.* Since k+1 is odd, the color permutation of σ fixes a color i, so C_i is a σ-invariant S(k−1, k, 2k). Let x be one of the two fixed points. Deriving C_i at x gives an S(k−2, k−1, 2k−1) on [2k]∖{x}, invariant under σ, with exactly one fixed point. Here m = k−1 ≡ 1 (mod 4), which contradicts Proposition 12.1.
@@ -317,6 +326,8 @@ For m ≡ 3 (mod 4) the count r(m) is positive and nothing follows. For m = 3, t
 For D_{k+1}: by the first part of Corollary 10.2, an involution inverting the element of order k+1 fixes one point of the (k+1)-cycle and exactly one point outside it, so it has two fixed points.
 
 For k ≤ 60, Theorem 6.1 admits only involutions with 0 or 2 fixed points (`scripts/dihedral_parity.py`). ∎
+
+*Lean.* `lean/pair_count.lean` formalizes the second proof. `Erdos835.two_fixed_count` is the double count for an S(m, m+1, 2m+2) invariant under an involution with exactly two fixed points x, y, given any weights w₁, w₂ satisfying the identities above. Here the blocks through x play the role of the derived system. `Erdos835.no_involution_two_fixed` turns it into Corollary 12.2 for a coloring with P(k), k even, given weights for m = k − 1 with c₀ = 1. It also proves the counts 2^m and C(m, h) and the inequality 2^m < (m+1)C(m, ⌊m/2⌋). With the weights of `scripts/pair_weights.py`, `Erdos835.no_involution_two_fixed_k18`, `_k22`, `_k30` and `_k46` show that no involutory symmetry has exactly two fixed points for k = 18, 22, 30, 46. Changing one weight makes the Lean check fail. The step from "0 or 2 fixed points" (Theorem 6.1, by script) to "fixed-point-free" is not formalized.
 
 Together with Corollaries 10.2 and 10.4, a dihedral group D_{k+1} of symmetries is possible only for k ≡ 0 (mod 8). Among the candidates up to 200 these are k = 16, 40, 72, 88, 96, 112, 136, 192. For k = 18 the corollary is a second proof of Corollary 10.4. It does not need k+1 to be prime. For k = 16 nothing follows, since m = 15 ≡ 3 (mod 4).
 

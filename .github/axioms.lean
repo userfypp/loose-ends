@@ -25,6 +25,11 @@ import problems.rivera_kth_roots.lean.main
 #print axioms Erdos835.no_symmetry_order_thirteen
 #print axioms Erdos835.color_fixing_prime
 #print axioms Erdos835.color_fixing_k16
+#print axioms Erdos835.two_fixed_count
+#print axioms Erdos835.no_involution_two_fixed_k18
+#print axioms Erdos835.no_involution_two_fixed_k22
+#print axioms Erdos835.no_involution_two_fixed_k30
+#print axioms Erdos835.no_involution_two_fixed_k46
 #print axioms Txgraffiti3.main
 #print axioms Txgraffiti3.exists_regular_counterexample
 #print axioms Txgraffiti3.not_statement
