@@ -5,6 +5,7 @@ import problems.erdos_0727.lean.k3.formal_conjectures
 import problems.dow_recurrence_index.lean.main
 import problems.erdos_0835.lean.main
 import problems.erdos_0835.lean.star_graph
+import problems.erdos_0835.lean.two_fixed
 import problems.txgraffiti_0003.lean.main
 import problems.rivera_kth_roots.lean.main
 
@@ -72,6 +73,12 @@ import problems.rivera_kth_roots.lean.main
 #print axioms Erdos835.no_involution_normalizing_k22
 #print axioms Erdos835.no_involution_normalizing_k30
 #print axioms Erdos835.no_involution_normalizing_k46
+#print axioms Erdos835.no_involution_two_fixed_mod4
+#print axioms Erdos835.no_involution_two_fixed_even
+#print axioms Erdos835.involution_fpf_even
+#print axioms Erdos835.no_involution_mod4
+#print axioms Erdos835.no_dihedral_even
+#print axioms Erdos835.no_involution_k16
 #print axioms Erdos835.StarGraph.orbit_card_V
 #print axioms Erdos835.StarGraph.card_V_pair_zero
 #print axioms Erdos835.StarGraph.card_V_pair_nonzero

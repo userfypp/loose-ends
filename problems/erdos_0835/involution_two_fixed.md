@@ -164,7 +164,10 @@ Script: [`scripts/check_two_fixed.py`](scripts/check_two_fixed.py)
 No P(k) coloring with k ≥ 4 is known, so Lemma 1 cannot be tested beyond k = 2; its proof is four
 lines and each step is an existing Lean lemma or a definition.
 
-## 6. Formalization path (in progress)
+## 6. Formalization
+
+Done in `lean/two_fixed.lean`: `no_involution_two_fixed_mod4`, `no_involution_two_fixed_even`, `involution_fpf_even`, `no_involution_mod4`, `no_dihedral_even`, `no_involution_k16`. The Lean proof is shorter than Theorem 2: one union of τ-pairs has a γ-fixed color i₀, no transversal has color i₀, and Proposition 12.3 for the class of i₀ alone gives (k+1)·I = C(k,k/2) − 2^k < 0. The plan below was the starting point.
+
 
 `no_involution_two_fixed_gen` in `lean/types.lean` already builds τ = g * swap x y, the unique fixed
 color i0, the fact that all unions have color i0, and applies `class_unions_le`. To get Theorem 2 for
