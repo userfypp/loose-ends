@@ -7,7 +7,7 @@ Usage: python3 exact_q3.py k1 k2 ...   (k = 4 mod 6)"""
 import sys
 from fractions import Fraction
 from collections import defaultdict
-import frac_lp
+import odd_frac_lp as frac_lp
 
 def solve_exact(k, q, m, e, f):
     Tk, Tk1, b, comp, inter, inv = frac_lp.build(k, q, m, e)

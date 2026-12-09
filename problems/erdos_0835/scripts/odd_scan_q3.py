@@ -2,7 +2,7 @@
 k = 1 (mod 3). Prints t_k - t_{k-1} and the feasibility of the fractional program of frac_lp
 (with and without complement / forced zeros), floating point (exact check for small k)."""
 import sys
-import frac_lp
+import odd_frac_lp as frac_lp
 frac_lp.NOEXACT = False
 for k in range(4, int(sys.argv[1]) + 1, 6):
     m = (2 * k - 2) // 3

@@ -12,7 +12,7 @@ Usage: python3 check_odd.py
 """
 from itertools import combinations
 from collections import Counter, defaultdict
-import frac_lp
+import odd_frac_lp as frac_lp
 
 def partitions_odd(n, maxpart=None):
     if maxpart is None:
