@@ -172,6 +172,8 @@ its π-fixed class T_0 = T_{y y'} is a ×7-invariant completion of (M_y, M_{y'})
   fixed on one triple (3846 variables, 389,370 clauses, `sym_xc2cnf.py`): UNKNOWN, stopped after about
   25 minutes wall clock (about 5 CPU-minutes at nice 19 on the loaded machine). Undecided.
 
+Lean: `lean/k18_involution.lean` proves the graph step of Theorem C (`edge_set_card_ge_three`, `no_edge_coloring`); the theorem itself is not yet formalized (🚧).
+
 ## 8. Scripts (`scripts/`)
 
 | Script | Purpose | Run time |
