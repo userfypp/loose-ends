@@ -17,7 +17,8 @@ starter partition of the pairs of Z_17 minus 0.
      solution would be a 14-coloring and is checked independently.
   4. The completion counts and their SHA-256 are compared with star_patterned_counts.tsv.
 Run: cc -O2 -o xc xc.c && cc -O3 -o star_assemble star_assemble.c &&
-     python3 star_patterned.py [--workers 9] [--parts 9] [--cache DIR] [--skip-cover]
+     python3 star_patterned.py [--workers 9] [--parts 9] [--cache DIR] [--skip-cover] [--dump-cover FILE]
+--dump-cover writes the input of step 3, for the separate check cover_check.c.
 Expected: '140 classes, 64825 completions ...', '716336 starter partitions through M*',
 'no partition has 14 disjoint completions: G(M*) has no 14-coloring' and 'all checks passed'.
 """
@@ -282,7 +283,10 @@ def main():
     base = [[[TIDX[t] for t in T] for T in Ti] for Ti in Ts]
     lists = [[[tperm[c][v] for v in b] for b in base[i]] for i, c in (rep[s] for s in range(len(D)))]
     realtest(len(TRI), len(ORBITS), lists, plist)
-    sols, n, nodes, depth, hist = assemble(cover_input(len(TRI), len(ORBITS), P - 3, lists, plist), parts)
+    body = cover_input(len(TRI), len(ORBITS), P - 3, lists, plist)
+    if '--dump-cover' in sys.argv:   # the same input for cover_check.c
+        open(arg('--dump-cover', ''), 'w').write(body)
+    sols, n, nodes, depth, hist = assemble(body, parts)
     assert n == len(plist)
     print(f'{n} partitions searched: {len(sols)} solutions, {nodes} nodes, deepest node {depth} blocks;'
           f' partitions by deepest node: {dict((d, h) for d, h in enumerate(hist) if h)}'
