@@ -11,9 +11,10 @@ starter partition of the pairs of Z_17 minus 0.
      2240 starters, and each image is checked from scratch (is_completion).
   2. Partitions. xc lists the starter partitions through M*, split by the starter on the first pair;
      each is checked to be a partition of the 112 pairs of Z_17 minus 0 outside M*.
-  3. Cover. For every partition, star_assemble.c (first checked against xc on random instances) looks
-     for one completion of each of its 14 starters, pairwise disjoint; the partitions are split into
-     --parts parts run in parallel. A solution would be a 14-coloring and is checked independently.
+  3. Cover. For every partition, star_assemble.c looks for one completion of each of its 14 starters,
+     pairwise disjoint; the partitions are split into --parts parts run in parallel. It is first checked
+     against xc on random instances, and on 20 real partitions after planting a cover in each. A
+     solution would be a 14-coloring and is checked independently.
   4. The completion counts and their SHA-256 are compared with star_patterned_counts.tsv.
 Run: cc -O2 -o xc xc.c && cc -O3 -o star_assemble star_assemble.c &&
      python3 star_patterned.py [--workers 9] [--parts 9] [--cache DIR] [--skip-cover]
@@ -36,6 +37,7 @@ from starter_factorization import starters, mul, is_starter
 from d17_lsqs20 import xc
 
 P = 17
+M64 = (1 << 64) - 1
 STAR = tuple(sorted((x, P - x) for x in range(1, (P + 1) // 2)))
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSEMBLE = os.path.join(HERE, 'star_assemble')
@@ -145,6 +147,20 @@ def partitions_from(job):
     return [sorted([s] + [rest[k - 1] for k in sol if k]) for sol in sols], nodes
 
 
+def mix(z):
+    """The splitmix64 finalizer, as in partitions_check.c."""
+    z = (z + 0x9e3779b97f4a7c15) & M64
+    z = ((z ^ (z >> 30)) * 0xbf58476d1ce4e5b9) & M64
+    z = ((z ^ (z >> 27)) * 0x94d049bb133111eb) & M64
+    return z ^ (z >> 31)
+
+
+def partition_hash(D, plist):
+    """The 64-bit hash of a set of starter partitions that partitions_check.c also prints."""
+    hs = [mix(sum(1 + P * a + b for a, b in N) & M64) for N in D]
+    return sum(mix(sum(hs[s] for s in p) & M64) for p in plist) & M64
+
+
 def cover_input(L, K, Q, lists, parts):
     return (f'{L} {K} {len(lists)}\n'
             + ''.join(f'{len(B)}\n' + ''.join(' '.join(map(str, b)) + '\n' for b in B) for B in lists)
@@ -192,6 +208,33 @@ def selftest(n_inst=60):
     print(f'star_assemble agrees with xc on {n_inst} random instances')
 
 
+def realtest(L, K, lists, parts, n=20):
+    """star_assemble against xc on n of the real partitions, with the real lists, after planting in each
+    a cover made of three real completions (pairwise disjoint) and synthetic blocks."""
+    r = random.Random(5)
+    chosen = [parts[j] for j in sorted(r.sample(range(len(parts)), n))]
+    lists = [list(B) for B in lists]
+    for part in chosen:
+        real = {}
+        for j in r.sample(range(len(part)), len(part)):
+            cand = [b for b in lists[part[j]] if all(not set(b) & set(c) for c in real.values())]
+            if cand:
+                real[j] = r.choice(cand)
+            if len(real) == 3:
+                break
+        assert len(real) == 3
+        used = {v for b in real.values() for v in b}
+        rest = r.sample([v for v in range(L) if v not in used], L - len(used))
+        for k, j in enumerate(j for j in range(len(part)) if j not in real):
+            lists[part[j]].insert(r.randrange(len(lists[part[j]]) + 1), rest[k * K:(k + 1) * K])
+    sols = assemble(cover_input(L, K, len(chosen[0]), lists, chosen), 2)[0]
+    ref = Counter()
+    for p, part in enumerate(chosen):
+        ref[p] = xc(list(range(L + len(part))), [], [b + [L + j] for j, s in enumerate(part) for b in lists[s]])[1]
+    assert Counter(s[0] for s in sols) == +ref and len(+ref) == n
+    print(f'star_assemble agrees with xc on {n} real partitions with planted covers')
+
+
 def main():
     t0 = time.time()
     workers, parts = arg('--workers', 9), arg('--parts', 9)
@@ -225,7 +268,9 @@ def main():
     plist = sorted(p for ps, _ in out for p in ps)
     assert len(set(map(tuple, plist))) == len(plist)
     assert all(sorted(k for s in p for k in opts[s]) == list(range(len(PAIRS))) for p in plist)
-    print(f'{len(plist)} starter partitions through M* ({sum(nd for _, nd in out)} xc nodes), all checked'
+    assert all(a < b for N in D for a, b in N)
+    print(f'{len(plist)} starter partitions through M* ({sum(nd for _, nd in out)} xc nodes), all checked;'
+          f' hash {partition_hash(D, plist)} (compare with partitions_check.c)'
           f' [{time.time() - t0:.0f} s]', flush=True)
 
     # 3. one completion per starter, pairwise disjoint
@@ -236,6 +281,7 @@ def main():
     tperm = {c: [TIDX[tuple(sorted(x * c % P for x in t))] for t in TRI] for c in range(1, P)}
     base = [[[TIDX[t] for t in T] for T in Ti] for Ti in Ts]
     lists = [[[tperm[c][v] for v in b] for b in base[i]] for i, c in (rep[s] for s in range(len(D)))]
+    realtest(len(TRI), len(ORBITS), lists, plist)
     sols, n, nodes, depth, hist = assemble(cover_input(len(TRI), len(ORBITS), P - 3, lists, plist), parts)
     assert n == len(plist)
     print(f'{n} partitions searched: {len(sols)} solutions, {nodes} nodes, deepest node {depth} blocks;'
