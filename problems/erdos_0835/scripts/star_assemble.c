@@ -4,7 +4,7 @@
  * Input on stdin, whitespace-separated integers:
  *   V K S              vertices (the triples of V(M*)), vertices per block, number of starters
  *   for each starter:  n, then n blocks of K distinct vertex ids in [0, V)   (its completions)
- *   Q P                starters per partition, number of partitions; Q*K must equal V
+ *   Q P                starters per partition, number of partitions; Q*K at most V
  *   P lines of Q distinct starter ids
  * Arguments: part nparts (default 0 1): only the partitions whose index is part mod nparts.
  *
@@ -12,6 +12,8 @@
  * they then cover all V vertices. It branches on the starter with the fewest blocks disjoint from those
  * already chosen, and cuts a node as soon as some remaining starter has no such block or some uncovered
  * vertex lies in none of them.
+ * If Q*K < V, the partitions list only some of the starters (Section 5: the restricted test). It then
+ * looks only for pairwise disjoint blocks, without the last rule; no solution means no cover either.
  * Output: "sol <partition> <index of the chosen block in each starter's list>" for each solution, then
  * "partitions <n> count <solutions> nodes <blocks placed> maxdepth <d>" and "depth <h_0> ... <h_Q>",
  * where h_d is the number of partitions whose deepest node has d blocks placed.
@@ -25,7 +27,7 @@
 #define QMAX 32
 #define WMAX 16
 
-static int V, K, S, Q, NW;
+static int V, K, S, Q, NW, relaxed;
 static long *first;                 /* blocks of starter s: first[s] .. first[s+1]-1 */
 static uint64_t *mask;              /* NW words per block */
 static uint64_t full[WMAX];
@@ -57,7 +59,7 @@ static void search(int d)
 {
     int r = Q - d;
     if (r == 0) {
-        for (int w = 0; w < NW; w++)
+        for (int w = 0; w < NW && !relaxed; w++)
             if (used[d][w] != full[w]) {
                 fprintf(stderr, "internal error: not a cover\n");
                 exit(1);
@@ -106,7 +108,7 @@ static void search(int d)
             cnt[d + 1][k++] = n;
             p += n;
         }
-        for (int w = 0; w < NW && ok; w++)
+        for (int w = 0; w < NW && ok && !relaxed; w++)
             ok = uni[w] == full[w];
         if (ok)
             search(d + 1);
@@ -156,10 +158,11 @@ int main(int argc, char **argv)
         full[v / 64] |= 1ULL << (v % 64);
     Q = next_int();
     int P = next_int();
-    if (Q > QMAX || Q * K != V) {
-        fprintf(stderr, "need Q*K == V and Q <= %d\n", QMAX);
+    if (Q < 1 || Q > QMAX || Q * K > V) {
+        fprintf(stderr, "need Q*K <= V and 1 <= Q <= %d\n", QMAX);
         return 1;
     }
+    relaxed = Q * K < V;
     for (int d = 0; d <= Q; d++)
         buf[d] = malloc((size_t)Q * (maxn + 1) * sizeof(int));
     st = malloc(Q * sizeof *st);
