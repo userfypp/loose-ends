@@ -1,0 +1,30 @@
+# The exact starter criterion for an additive finite core
+
+Consider all distinct zero-sum quadruples of a finite abelian group \(A\) of order \(n\ge5\) coprime to 6. To extend this core to a large set of Steiner quadruple systems on \(A\) and three fixed extra points by simultaneous translation, a first necessary step is to fill the three starter matchings (the blocks with two extra points). We determine exactly when that step is possible. This is not a classification of arbitrary cyclic large sets and the positive direction does not produce a complete quadruple system.
+
+A *starter* here is a perfect matching of \(A\setminus\{0\}\) in which each nonzero unsigned difference \(\{d,-d\}\) occurs once. The zero-sum finite core has one representative per translation orbit of finite quadruples, since 4 is invertible. A triple is uncovered precisely when its forced fourth point is one of its members. For a finite pair \(\{a,b\}\) the three candidate third points in the leave are \(-2a-b,-a-2b,-(a+b)/2\). They are distinct except for the excluded repeated-point possibilities: equalities between the three formulas imply \(3(a-b)=0\), and do not occur. A candidate equal to \(a\) or \(b\) is inadmissible. Two candidates are inadmissible precisely for
+\[
+ b=-a,\quad b=-3a,\quad\text{or}\quad a=-3b.
+\]
+These alternatives are mutually exclusive on distinct pairs when \(\gcd(n,6)=1\): in particular \(9a=a\) implies \(a=0\). Thus the graph of pairs lying in only one leave triple is the disjoint union of the opposite matching \(\{x,-x\}\) and the cycles of multiplication by \(-3\), on \(A\setminus\{0\}\). The graph has no vertex at 0. In a cyclic completion the low edges have to be partitioned into three starters; their labels specify the extra point of the single leave triple through each edge, as in [the finite-leave criterion](cyclic_finite_leave.md).
+
+**Theorem.** This graph is the disjoint union of three starters if and only if
+\[
+     \operatorname{ord}_{p}(-3)\equiv 2\pmod4\qquad\text{for every prime }p\mid n.
+\]
+
+**Proof.** Write \([d]=\{d,-d\}\). For any one of the starters, let \(I([d])\) be the indicator that its edge of difference \([d]\) is opposite. If so its endpoints both have unsigned class \([d/2]\). Otherwise it is an edge \(\{x,-3x\}\) and its endpoints have classes \([d/4]\) and \([3d/4]\). The starter uses exactly two vertices in any unsigned class \([u]\), so
+\[
+ 2=2I([2u])+1-I([4u])+1-I([4u/3]).
+\]
+Since the values are 0 or 1, all three indicators on the right are equal. Consequently \(I\) is constant on each signed orbit under multiplication by 2 and 3. This holds separately for each starter. In each such orbit of vertices all opposite edges are assigned to a single starter; all remaining edges in that orbit have to alternate between the two others.
+
+If \(p\mid n\), restrict to a subgroup of order \(p\). Edges and scalar orbits stay in it. A \(-3\) cycle there has length \(L=\operatorname{ord}_p(-3)\), which must be even. In that case \((-3)^{L/2}=-1\pmod p\); the edges indexed by \(x\) and \(-x\) have the same unsigned difference. They must get different colours, so the distance \(L/2\) around the cycle is odd. This proves necessity.
+
+Conversely, use the opposite matching as starter 0. For a point \(x\) of order \(m\), the length of its \(-3\) cycle is \(L=\operatorname{ord}_m(-3)\). For each prime power \(p^e\parallel m\), reduction modulo \(p\) has an odd-order kernel in the group of units, so \(L_{p^e}=\operatorname{ord}_{p^e}(-3)\) is twice an odd number. The unique nonidentity square root of 1 in \((\mathbb Z/p^e)^\times\) is \(-1\), hence \((-3)^{L_{p^e}/2}=-1\pmod {p^e}\). The least common multiple \(L\) of these local orders has odd quotient by each of them. Therefore \((-3)^{L/2}=-1\pmod m\), and \(L/2\) is odd. Colour the cycle edges alternately 1 and 2. Each colour is a perfect matching. The two edges of unsigned difference \([4x]\), indexed by \(x\) and \(-x\), occur an odd distance apart, hence have opposite colours. This proves that each matching is a starter.
+
+**Second necessary condition.** In a cyclic completion, \(\operatorname{ord}_p(-2)\) must also be even for every \(p\mid n\). The leave triples through finite point 0 have the forms \(\{0,x,-x\}\) and \(\{0,x,-2x\}\). Their colours give a proper three-edge-colouring of the corresponding cubic graph on nonzero vertices: two incident edges must have different colours because their triples share a pair. The colour of \(\{0,x,-x\}\) is the low-edge label of \(\{x,-x\}\), already constant in its signed orbit under multiplication by 2 and 3. All edges on any \(-2\) cycle there must therefore alternate between the other two labels. Restricting to a subgroup of order \(p\) proves the stated condition. No sufficiency for this further condition, or for extension to a complete design, is asserted.
+
+**Infinite explicit exclusions.** For primes \(p>3\), quadratic reciprocity gives \(({-3}/p)=(p/3)\). If \(p=5\pmod {12}\), \(-3\) is a quadratic nonresidue and \(4\mid p-1\), so its order is divisible by 4. If \(p=7\pmod {12}\), \(-3\) is a square in an odd-order squares subgroup, so has odd order. Both fail the starter test. For \(p=11\pmod {24}\), \(-3\) has order twice an odd number but \(-2\) is a square and \((p-1)/2\) is odd; these fail the second condition. In particular at \(p=17\) the starter failure follows by hand from \(\operatorname{ord}_{17}(-3)=16\). The separate ordinary SQS(20) non-extension, without cyclicity, follows from [the ternary leave computation](cyclic_finite_leave.md); it does not follow from the starter failure alone.
+
+The [accompanying script](scripts/check_additive_starters.py) constructs the three matchings under the positive condition and checks all edges, vertices and differences, also for composite and noncyclic abelian groups. It independently exhausts all 3-edge-colourings of the low graph under the additional rainbow-by-difference condition for small prime orders. No search is needed for the theorem.
