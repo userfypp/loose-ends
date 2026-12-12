@@ -53,6 +53,6 @@ lake env lean .github/axioms.lean
 tectonic -C problems/erdos_0835/symmetries.tex
 ```
 
-Lean 4.36.0, Mathlib as pinned. The build finished and 83 of 83 central checks printed only propext, Classical.choice and Quot.sound. The lab's lean_audit.py approved prime_order, pair_count, transversal, minimal and orbit_descent. The first two rely on the central axioms file. The pre-existing Palomar challenge templates have placeholders outside these proofs. The PDF was built with Tectonic from the local cache and reviewed as page images. No submission or external publication was made.
+Lean 4.36.0, Mathlib as pinned. The build finished and 98 of 98 central checks on the combined branch printed only propext, Classical.choice and Quot.sound. The lab's lean_audit.py approved prime_order, pair_count, transversal, minimal and orbit_descent. The first two rely on the central axioms file. The pre-existing Palomar challenge templates have placeholders outside these proofs. The PDF was built with Tectonic from the local cache and reviewed as page images. The draft pull request includes the paper.
 
 **[LISTO PARA FORMALIZAR]** The remaining group-theoretic parts are written out in Sections 3–6. The hardest external dependencies are Feit–Thompson and Gorenstein–Walter. The status applies to the partial results only.

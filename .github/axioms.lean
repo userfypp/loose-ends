@@ -4,6 +4,8 @@ import problems.erdos_0727.lean.formal_conjectures
 import problems.erdos_0727.lean.k3.formal_conjectures
 import problems.dow_recurrence_index.lean.main
 import problems.erdos_0835.lean.main
+import problems.erdos_0835.lean.star_graph
+import problems.erdos_0835.lean.two_fixed
 import problems.txgraffiti_0003.lean.main
 import problems.rivera_kth_roots.lean.main
 
@@ -71,14 +73,29 @@ import problems.rivera_kth_roots.lean.main
 #print axioms Erdos835.no_involution_normalizing_k22
 #print axioms Erdos835.no_involution_normalizing_k30
 #print axioms Erdos835.no_involution_normalizing_k46
+#print axioms Erdos835.no_involution_two_fixed_mod4
+#print axioms Erdos835.no_involution_two_fixed_even
+#print axioms Erdos835.involution_fpf_even
+#print axioms Erdos835.no_involution_mod4
+#print axioms Erdos835.no_dihedral_even
+#print axioms Erdos835.no_involution_k16
+#print axioms Erdos835.StarGraph.orbit_card_V
+#print axioms Erdos835.StarGraph.card_V_pair_zero
+#print axioms Erdos835.StarGraph.card_V_pair_nonzero
+#print axioms Erdos835.StarGraph.existsUnique_class_orbit
+#print axioms Erdos835.StarGraph.isStarter_missedPairs
+#print axioms Erdos835.StarGraph.existsUnique_missedPairs_diff
+#print axioms Erdos835.StarGraph.disjoint_missedPairs_M
+#print axioms Erdos835.StarGraph.existsUnique_missedPairs
+#print axioms Erdos835.StarGraph.pairwise_disjoint_missedPairs
+#print axioms Erdos835.StarGraph.eq_starPairs_of_neg
 #print axioms Erdos835.color_class_steiner
 #print axioms Erdos835.IsSteiner.blocks_through
 #print axioms Erdos835.IsSteiner.complement
 #print axioms Erdos835.not_two_mod_three
 #print axioms Erdos835.steiner_transversal
 #print axioms Erdos835.steiner_no_two_fixed
-#print axioms Erdos835.no_involution_two_fixed_even
-#print axioms Erdos835.involution_fpf_even
+#print axioms Erdos835.no_involution_two_fixed_of_design
 #print axioms Erdos835.symmetry_odd_order_mod_four
 #print axioms Erdos835.no_involution_normalizing_even
 #print axioms Erdos835.orbit_descent

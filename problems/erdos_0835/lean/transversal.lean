@@ -1,6 +1,6 @@
 module
 
-public import problems.erdos_0835.lean.complement
+public import problems.erdos_0835.lean.two_fixed
 
 /-!
 # Erdős #835: completing the matching
@@ -234,7 +234,7 @@ theorem steiner_no_two_fixed {α : Type*} [Fintype α] [LinearOrder α]
     push_cast at hid <;> linarith
 
 /-- No involutory symmetry with two fixed points for even k. -/
-theorem no_involution_two_fixed_even {k : ℕ} (hk : 4 ≤ k) (hkev : k % 2 = 0)
+theorem no_involution_two_fixed_of_design {k : ℕ} (hk : 4 ≤ k) (hkev : k % 2 = 0)
     (c : {s : Finset (Fin (2 * k)) // s.card = k} → Fin (k + 1))
     (hc : ∀ A : Finset (Fin (2 * k)), A.card = k + 1 →
       (Finset.image c {s : {s : Finset (Fin (2 * k)) // s.card = k} | s.val ⊂ A}) =
@@ -264,17 +264,6 @@ theorem no_involution_two_fixed_even {k : ℕ} (hk : 4 ≤ k) (hkev : k % 2 = 0)
   intro B hB
   obtain ⟨hBc, hBi⟩ := (mem_filter.1 hB).2
   exact mem_filter.2 ⟨mem_univ _, by rw [card_map, hBc], by rw [hsym B hBc, hBi, hi]⟩
-
-/-- Every nonidentity involutory symmetry is fixed-point-free. -/
-theorem involution_fpf_even {k : ℕ} (hk : 6 ≤ k) (hkev : k % 2 = 0)
-    (c : {s : Finset (Fin (2 * k)) // s.card = k} → Fin (k + 1))
-    (hc : ∀ A : Finset (Fin (2 * k)), A.card = k + 1 →
-      (Finset.image c {s : {s : Finset (Fin (2 * k)) // s.card = k} | s.val ⊂ A}) =
-        (Finset.univ : Finset (Fin (k + 1))))
-    (g : Equiv.Perm (Fin (2 * k))) (γ : Fin (k + 1) → Fin (k + 1))
-    (hsym : IsSymm (colExt c) k g γ) (hg : g ^ 2 = 1) (hg1 : g ≠ 1) : ∀ x, g x ≠ x :=
-  involution_fpf_of_ne_two hk hkev c hc g γ hsym hg hg1
-    (no_involution_two_fixed_even (by omega) hkev c hc g γ hsym hg)
 
 /-- Odd order for k divisible by four. -/
 theorem symmetry_odd_order_mod_four {k : ℕ} (hk : 6 ≤ k) (hk4 : k % 4 = 0)
@@ -307,7 +296,6 @@ end Erdos835
 
 #print axioms Erdos835.steiner_transversal
 #print axioms Erdos835.steiner_no_two_fixed
-#print axioms Erdos835.no_involution_two_fixed_even
-#print axioms Erdos835.involution_fpf_even
+#print axioms Erdos835.no_involution_two_fixed_of_design
 #print axioms Erdos835.symmetry_odd_order_mod_four
 #print axioms Erdos835.no_involution_normalizing_even
