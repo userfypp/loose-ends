@@ -9,6 +9,9 @@ public import problems.erdos_0835.lean.pair_count
 public import problems.erdos_0835.lean.fixed_bound
 public import problems.erdos_0835.lean.types
 public import problems.erdos_0835.lean.complement
+public import problems.erdos_0835.lean.transversal
+public import problems.erdos_0835.lean.orbit_descent
+public import problems.erdos_0835.lean.minimal
 
 /-!
 # Erdős #835: partial result

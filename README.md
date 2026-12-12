@@ -14,7 +14,7 @@ Proofs, counterexamples and partial results on open problems, checked in Lean 4 
 | ❌ | [TxGraffiti Conjecture 3](problems/txgraffiti_0003) | False in every degree divisible by 3 | [🔷](problems/txgraffiti_0003/lean)&nbsp;[🧪](problems/txgraffiti_0003/scripts) |
 | 📝 | [Erdős #176](problems/erdos_0176) | Partial: N(k, c√k) = O(k²) for fixed c < 1, so p² − p + 2 ≤ N(p, 2) ≤ 2p² + 2p − 4 for odd primes p (previously O(k³)) | [📄](problems/erdos_0176/paper.pdf)&nbsp;[🧪](problems/erdos_0176/scripts) |
 | 🧩 | [Erdős #727](problems/erdos_0727) | The cases k = 2 and k = 3 | [📄](problems/erdos_0727/paper.pdf)&nbsp;[🔷](problems/erdos_0727/lean)&nbsp;[🧪](problems/erdos_0727/scripts) |
-| 🧩 | [Erdős #835](problems/erdos_0835) | k = 10 and k = 12 are impossible | [📄](problems/erdos_0835/paper.pdf)&nbsp;[🔷](problems/erdos_0835/lean) |
+| 🧩 | [Erdős #835](problems/erdos_0835) | k = 10, 12 excluded. At the least solution, at most k² point symmetries (paper) | [📄](problems/erdos_0835/paper.pdf)&nbsp;[Symmetries](problems/erdos_0835/symmetries.pdf)&nbsp;[🔷](problems/erdos_0835/lean) |
 | 🚧 | [Shankar's lattice-path Conjecture 4.1](problems/shankar_eventown_paths) | Proof sketch: the extremal even-intersecting families are exactly the C_n families F_M. Claimed earlier by D. Bhattacharjee (Zenodo, Oct 2026) | [🧪](problems/shankar_eventown_paths/scripts) |
 
 | Icon | Meaning |

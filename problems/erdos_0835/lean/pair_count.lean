@@ -706,28 +706,6 @@ theorem matching_identity (hσ : ∀ z, σ (σ z) = z) (hσf : ∀ z, σ z ≠ z
 
 end Matching
 
-section Coloring
-
-variable {α κ : Type*} [Fintype α] [DecidableEq α] [Fintype κ] [DecidableEq κ]
-  {col : Finset α → κ} {k : ℕ}
-
-/-- A color class is an `S(k-1, k, 2k)`. -/
-theorem color_class_steiner (hα : Fintype.card α = 2 * k) (hκ : Fintype.card κ = k + 1)
-    (hinj : ExtInj col k) (hk : 1 ≤ k) (i : κ) :
-    IsSteiner (Finset.univ.filter (fun B : Finset α => B.card = k ∧ col B = i)) (k - 1) k := by
-  refine ⟨fun B hB => (Finset.mem_filter.1 hB).2.1, fun T hT => ?_⟩
-  have hWc : T.card + 1 = k := by omega
-  obtain ⟨y, hyT, hyi⟩ := ext_surj hα hκ hinj hWc i
-  refine ⟨insert y T, ⟨Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_, hyi⟩,
-    Finset.subset_insert _ _⟩, ?_⟩
-  · rw [Finset.card_insert_of_notMem hyT]; omega
-  · rintro B ⟨hB, hTB⟩
-    obtain ⟨hBc, hBi⟩ := (Finset.mem_filter.1 hB).2
-    obtain ⟨z, hzT, rfl⟩ := Finset.exists_eq_insert_iff.2 ⟨hTB, by omega⟩
-    rw [hinj T hWc z y hzT hyT (hBi.trans hyi.symm)]
-
-end Coloring
-
 /-- **Corollary 12.2, with explicit weights.** Let `k` be even and let `w1`, `w2` satisfy the
 local identities of `two_fixed_count` for `m = k - 1` with `c0 = 1`. Then no symmetry `(g, γ)`
 of a coloring with property `P(k)` has `g ^ 2 = 1` and exactly two fixed points. -/
