@@ -76,13 +76,28 @@ lemma iterate_map_perm (n : ℕ) (B : Finset α) :
     ext x
     simp [pow_succ']
 
-/-- In a color class, the number `L` of blocks containing an `s`-set `T` (with `s < k`) satisfies
-`L * (k - s) = C(2k - s, k - 1 - s)`. -/
-theorem blocks_containing (hα : Fintype.card α = 2 * k) (hκ : Fintype.card κ = k + 1)
-    (hinj : ExtInj col k) (i : κ) {T : Finset α} (hTk : T.card + 1 ≤ k) :
-    (Finset.univ.filter (fun B : Finset α => B.card = k ∧ col B = i ∧ T ⊆ B)).card *
-      (k - T.card) = (2 * k - T.card).choose (k - 1 - T.card) := by
-  set 𝓑 := Finset.univ.filter (fun B : Finset α => B.card = k ∧ col B = i ∧ T ⊆ B) with h𝓑
+/-- A color class is an `S(k-1, k, 2k)`. -/
+theorem color_class_steiner (hα : Fintype.card α = 2 * k) (hκ : Fintype.card κ = k + 1)
+    (hinj : ExtInj col k) (hk : 1 ≤ k) (i : κ) :
+    IsSteiner (Finset.univ.filter (fun B : Finset α => B.card = k ∧ col B = i)) (k - 1) k := by
+  refine ⟨fun B hB => (Finset.mem_filter.1 hB).2.1, fun T hT => ?_⟩
+  have hWc : T.card + 1 = k := by omega
+  obtain ⟨y, hyT, hyi⟩ := ext_surj hα hκ hinj hWc i
+  refine ⟨insert y T, ⟨Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_, hyi⟩,
+    Finset.subset_insert _ _⟩, ?_⟩
+  · rw [Finset.card_insert_of_notMem hyT]; omega
+  · rintro B ⟨hB, hTB⟩
+    obtain ⟨hBc, hBi⟩ := (Finset.mem_filter.1 hB).2
+    obtain ⟨z, hzT, rfl⟩ := Finset.exists_eq_insert_iff.2 ⟨hTB, by omega⟩
+    rw [hinj T hWc z y hzT hyT (hBi.trans hyi.symm)]
+
+/-- The extension count holds for a single design, without a coloring. -/
+theorem IsSteiner.blocks_through (hα : Fintype.card α = 2 * k)
+    {S : Finset (Finset α)} (hS : IsSteiner S (k - 1) k)
+    {T : Finset α} (hTk : T.card + 1 ≤ k) :
+    (S.filter (fun B => T ⊆ B)).card * (k - T.card) =
+      (2 * k - T.card).choose (k - 1 - T.card) := by
+  set 𝓑 := S.filter (fun B => T ⊆ B) with h𝓑
   set 𝓤 := Finset.univ.filter (fun U : Finset α => U.card + 1 = k ∧ T ⊆ U) with h𝓤
   have h1 : ∑ B ∈ 𝓑, (𝓤.filter (· ⊆ B)).card = ∑ U ∈ 𝓤, (𝓑.filter (U ⊆ ·)).card := by
     simp only [Finset.card_filter]
@@ -90,21 +105,18 @@ theorem blocks_containing (hα : Fintype.card α = 2 * k) (hκ : Fintype.card κ
   have h2 : ∀ U ∈ 𝓤, (𝓑.filter (U ⊆ ·)).card = 1 := by
     intro U hU
     obtain ⟨hUc, hTU⟩ := (Finset.mem_filter.1 hU).2
-    obtain ⟨y, hyU, hyi⟩ := ext_surj hα hκ hinj hUc i
+    obtain ⟨D, ⟨hD, hUD⟩, hu⟩ := hS.2 U (by omega)
     rw [Finset.card_eq_one]
-    refine ⟨insert y U, ?_⟩
+    refine ⟨D, ?_⟩
     ext B
-    simp only [h𝓑, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-    constructor
-    · rintro ⟨⟨hBc, hBi, -⟩, hUB⟩
-      obtain ⟨z, hzU, rfl⟩ := Finset.exists_eq_insert_iff.2 ⟨hUB, by omega⟩
-      rw [hinj U hUc z y hzU hyU (hBi.trans hyi.symm)]
-    · rintro rfl
-      refine ⟨⟨?_, hyi, hTU.trans (Finset.subset_insert _ _)⟩, Finset.subset_insert _ _⟩
-      rw [Finset.card_insert_of_notMem hyU]; omega
+    simp only [h𝓑, Finset.mem_filter, Finset.mem_singleton]
+    exact ⟨fun h => hu B ⟨h.1.1, h.2⟩, by
+      rintro rfl
+      exact ⟨⟨hD, hTU.trans hUD⟩, hUD⟩⟩
   have h3 : ∀ B ∈ 𝓑, (𝓤.filter (· ⊆ B)).card = k - T.card := by
     intro B hB
-    obtain ⟨hBc, -, hTB⟩ := (Finset.mem_filter.1 hB).2
+    obtain ⟨hBS, hTB⟩ := Finset.mem_filter.1 hB
+    have hBc := hS.1 B hBS
     have heq : 𝓤.filter (· ⊆ B) = (B \ T).image (fun x => B.erase x) := by
       ext U
       simp only [h𝓤, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image,
@@ -153,6 +165,15 @@ theorem blocks_containing (hα : Fintype.card α = 2 * k) (hκ : Fintype.card κ
     rw [← Finset.union_sdiff_cancel_right hVd, hVW, Finset.union_sdiff_cancel_right hWd]
   rw [← h4, Finset.card_eq_sum_ones 𝓤, ← Finset.sum_congr rfl h2, ← h1,
     Finset.sum_congr rfl h3, Finset.sum_const, smul_eq_mul]
+
+/-- In a color class, the number `L` of blocks containing an `s`-set `T` (with `s < k`) satisfies
+`L * (k - s) = C(2k - s, k - 1 - s)`. -/
+theorem blocks_containing (hα : Fintype.card α = 2 * k) (hκ : Fintype.card κ = k + 1)
+    (hinj : ExtInj col k) (i : κ) {T : Finset α} (hTk : T.card + 1 ≤ k) :
+    (Finset.univ.filter (fun B : Finset α => B.card = k ∧ col B = i ∧ T ⊆ B)).card *
+      (k - T.card) = (2 * k - T.card).choose (k - 1 - T.card) := by
+  have hS := color_class_steiner hα hκ hinj (by omega) i
+  simpa only [Finset.filter_filter, and_assoc] using hS.blocks_through hα hTk
 
 /-- **Theorem 6.1(3).** For a symmetry `(g, γ)` with `g ^ q = 1` (`q` prime), a color `i` fixed
 by `γ` and a `g`-invariant set `T` with `|T| < k`, the number of `g`-invariant blocks of color `i`
