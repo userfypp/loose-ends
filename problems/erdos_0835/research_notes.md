@@ -1,5 +1,7 @@
 # Erdős #835: structural research notes
 
+**Update, 12 December 2026.** The [follow-up paper](symmetries.pdf) proves the quadratic bound for a least solution and supersedes the involution restrictions in Sections 10–15. The [verification record](PROBLEM.md) distinguishes the formal results from the group arguments. The dated notes below preserve the earlier stages.
+
 **Status:** Work in progress, 4 December 2026. Written proofs below have not been formalized in Lean. No further value of k is excluded; no claim of novelty is made. Prepared with ChatGPT assistance.
 
 ## Setup and a useful cancellation identity

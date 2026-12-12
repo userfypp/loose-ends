@@ -6,7 +6,20 @@ It was known to fail for 3 ≤ k ≤ 9, for every odd k, and, by Ma and Tang, wh
 
 **Status: partial.** k = 10 and k = 12 are impossible, so χ(J(20, 10)) ≥ 12 and χ(J(24, 12)) ≥ 14.
 
-## Proof
+## Symmetry bound, 12 December 2026
+
+[How much symmetry can a first solution to Erdős problem 835 have?](symmetries.pdf) · [LaTeX](symmetries.tex) · [Verification record](PROBLEM.md)
+
+**Paper theorem.** If k is the least solution above 2, the group of point permutations preserving the color partition has order at most k². The permutations may relabel the colors. For k = 16 the only group orders left by the argument are 1, 3, 5, 7, 15, 17 and 21. These are necessary conditions. No solution is known, and an asymmetric one would satisfy the bound.
+
+1. Complete the matching of an involution by pairing its two fixed points. A transversal meets its image once, impossible for two blocks. Every union of pairs must be a block. The matching identity forbids these counts in a single S(k−1,k,2k) for even k ≥ 4.
+2. In a coloring, every involution acts freely on points and fixes all colors. When 4 divides k the group has odd order. This excludes dihedral symmetry for every candidate, independently of the D₁₇ computation.
+3. At a least solution an element of prime order p fixes at most p points. The proof of the group bound uses this on normal prime-power subgroups and their point stabilizers. The nonsolvable case uses Feit–Thompson and Gorenstein–Walter.
+4. Separately, at k = 18 a symmetry with twelve triples and seven fixed colors forces P(6). The exclusion uses [Kramer and Mesner (1974)](https://doi.org/10.1016/0097-3165(74)90054-5).
+
+The single-system obstruction, the coloring results for even k ≥ 6, the fixed-point bound for a least solution in that range and the reduction to P(6) are checked in Lean. The group-order arguments are written proofs, pending independent review.
+
+## Earlier proof for k = 10 and 12
 
 Two k-sets that share k−1 points lie in one (k+1)-set, so they get different colors. Now fix a (k−1)-set U. The k+1 sets U ∪ {y} pairwise share U, so they take all k+1 colors, each exactly once. Every color class is therefore a Steiner system S(k−1, k, 2k). Taking derived designs k−5 times leaves an S(4, 5, k+5). No S(4, 5, 15) exists (Mendelsohn and Hung, 1972), and no S(4, 5, 17) either (Östergård and Pottonen, 2008). That rules out k = 10 and k = 12. [paper.tex](paper.tex) has the details.
 
@@ -30,6 +43,9 @@ The same two cases were found independently, a day earlier, in [formal-conjectur
 | `pair_count.lean` | Section 12 of the notes: block counts relative to an involution; Corollary 12.2 for k = 18, 22, 30, 46; Proposition 12.3 and Corollary 12.4 (k = 18) |
 | `types.lean` | Theorem 6.1 of the notes in full, as a decidable condition on (q, m, e, f); the tables of prime-order types at k = 16 (Corollary 6.2) and k = 18 (Section 11), by kernel computation; involutory symmetries fix at most 2 points for even k ≥ 6, and none for every even k ≥ 6 with k ≢ 0 (mod 8); D_{k+1} is impossible for those k (Corollary 12.5 for all k ≡ 2 mod 4) |
 | `complement.lean` | Section 15 of the notes: complement symmetry; a fixed-point-free involutory symmetry fixes every color, and none exists for k ≡ 0 (mod 4); every symmetry has odd order for k ≡ 4 (mod 8); involutions fix exactly 2 points for k ≡ 0 (mod 8); refined tables at k = 16 and 18 |
+| `transversal.lean` | `steiner_no_two_fixed` for one Steiner system, `involution_fpf_even`, `symmetry_odd_order_mod_four` and `no_involution_normalizing_even` |
+| `minimal.lean` | `fixed_points_property` gives a whole coloring, `minimal_fixed_bound` bounds prime-order fixed points |
+| `orbit_descent.lean` | `orbit_descent` for a free prime action and `seven_fixed_descent` at k = 18 |
 | `main.lean` | the main theorem and the cases k = 10 and k = 12 |
 
 `symmetry.lean` checks Section 14 of the research notes in Lean. `fixed_points_steiner`: let a symmetry (g, γ) of a coloring of the k-sets of a 2k-set have e fixed points, and let I be a g-invariant set of non-fixed points with |I| + s = k and 1 ≤ s ≤ e − 1. Then e = 2s, exactly s + 1 colors are fixed, and each fixed color gives an S(s−1, s, 2s) on the fixed points. Unlike the written proposition, it needs no prime order and does not state P(s) itself, only the Steiner systems. `symmetry_order_five`: a coloring with property 18 has no symmetry with g⁵ = 1 and exactly 6 fixed points (Corollary 14.2), with no external hypothesis.
@@ -48,7 +64,9 @@ The same two cases were found independently, a day earlier, in [formal-conjectur
 
 `complement.lean` checks Section 15 of the notes. `compl_mem_iff`: for even k, a family of k-subsets of a 2k-set in which the number of members containing a set R with |R| < k depends only on |R| is closed under complement; `col_compl` is the complement symmetry c(Aᶜ) = c(A) of a coloring with property k, k even (Section 1 of the notes). `fpf_involution_fixes_colors`: for even k ≥ 4, a symmetry (σ, γ) with σ a fixed-point-free involution has γ = id. A transversal of the transpositions of σ is mapped to its complement, so its color is fixed, and Proposition 12.3 (`matching_identity`, with the weights `mweight_spec_even` valid for every even k) rules out a class with no transversal and no union of transpositions. With Proposition 2 this gives `no_fpf_involution_mod4`: no fixed-point-free involutory symmetry for k ≡ 0 (mod 4). Hence `symmetry_odd_order_mod8`: for k ≡ 4 (mod 8), k ≥ 6 (k = 28, 36, 52, 60, 100, …), g^{2m} = 1 implies g^m = 1 for every symmetry g, so the symmetry group has odd order; and `involution_two_fixed_mod8`: for k ≡ 0 (mod 8) every involutory symmetry fixes exactly two points. `prime_types_k16'` and `prime_types_k18''` refine the tables: at k = 16 the involutions have 15 transpositions and 2 fixed points, and at k = 18 they are fixed-point-free and fix all 19 colors.
 
-## Structural research (work in progress)
+## History of the structural results
+
+The following paragraphs describe the successive bounds in the notes. The new paper supersedes the earlier lists of possible groups and involutions.
 
 [Research notes](research_notes.md) give written proofs of an odd-graph cover formulation, a restriction on color-preserving point permutations (in particular, a hypothetical coloring for k = 16 has trivial color-fixing group), and a lower bound of $2^k$ on the size of each two-color component. These are not Lean-verified and do not rule out a new value of k. Novelty has not been established.
 
@@ -61,6 +79,8 @@ Section 10 of the notes uses a parity count mod 4, as for reverse Steiner triple
 | Script | Checks | Result |
 |---|---|---|
 | [`check_structural.py`](scripts/check_structural.py) | Balanced identities, negative controls and prime-order cycle types for $2\le k\le100$ | Passed (17,635 cycle types) |
+| [`completed_matching.py`](scripts/completed_matching.py) | All matchings in three designs at k = 2, 4, 6, negative sign control and arithmetic checks | 10,503 matchings. Two-point involutions only at k = 2 |
+| [`stabilizer_checks.py`](scripts/stabilizer_checks.py) | Prime-order table at 16, fixed points through k = 500, field exponents through 100 and affine checks at 3 and 5 | Passed |
 | [`check_symmetry.py`](scripts/check_symmetry.py) | Admissible prime-order symmetries for candidate $k\le60$, element orders for $k=16$, checks on the $k=2$ coloring and on $S(3,4,8)$, negative controls | Passed |
 | [`cyclic_large_set.py`](scripts/cyclic_large_set.py) | Verifies a cyclic large set of STS(19) under $\mathbb Z_{17}$; emits the cyclic LSQS(20) exact-cover instance | Verified; LSQS(20) instance unsolved |
 | [`dlx.c`](scripts/dlx.c) | Exact-cover solver (dancing links) used for the search above | Finds the STS(19) base in seconds; too weak for order 20 |
@@ -79,3 +99,6 @@ Section 10 of the notes uses a parity count mod 4, as for reverse Steiner triple
 ## Prior and independent work
 
 See the [problem page](https://www.erdosproblems.com/835), [forum](https://www.erdosproblems.com/forum/thread/835) and [literature summary](https://erdosproblems.ai/wiki/problems/set_systems/E0835). The latter records earlier exclusions of k = 10,12 in December 2025 and the derived-design argument in May 2026, as well as earlier complement-symmetry arguments. Direct verification of these forum dates remains pending; see the audit in the research notes. The original paper is unchanged.
+
+
+The 12 December search included the [formal statement and history](https://github.com/google-deepmind/formal-conjectures/commits/main/FormalConjectures/ErdosProblems/835.lean), [issue 967](https://github.com/google-deepmind/formal-conjectures/issues/967), the [related MathOverflow question](https://mathoverflow.net/questions/490035/exact-team-splitting), and indexed searches of arXiv, GitHub, Palomar, Zenodo and Preprints.org. The accessible results did not identify this group bound. Indexes and cached histories may be incomplete. No priority claim is made. The matching identity, fixed-point descent argument and prime-order tables were already in this repository at `1202451`.

@@ -1,0 +1,659 @@
+\documentclass[11pt]{amsart}
+\usepackage{amssymb}
+\usepackage[margin=1.04in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\PSL}{\operatorname{PSL}}
+\newcommand{\lean}[1]{{\small\texttt{\detokenize{#1}}}}
+\title[Symmetries in Erd\H{o}s problem 835]{How much symmetry can a first solution to\\ Erd\H{o}s problem 835 have?}
+\author{Álex Lidón Murcia}
+\date{12 December 2026}
+\begin{document}
+\begin{abstract}
+Suppose $k>2$ is the least integer for which the Johnson graph
+$J(2k,k)$ admits a proper $(k+1)$-coloring. We prove that the group
+of point permutations preserving the color partition has order at most
+$k^2$, even when the colors may be permuted. The main combinatorial
+step holds without minimality. For even $k\ge4$, an involution of a Steiner system
+$S(k-1,k,2k)$ cannot have exactly two fixed points. In a coloring,
+every involution acts freely on points and fixes every color.
+In particular the group has odd order when $4\mid k$.
+For $k=16$ the bound drops to 21.
+\end{abstract}
+\maketitle
+
+\section{The question}
+
+Let $X$ have $n=2k$ points. Write $P(k)$ for the existence of a coloring
+of its $k$-subsets with $k+1$ colors such that every $(k+1)$-set sees
+all the colors. Two $k$-sets are adjacent in $J(2k,k)$ if they differ
+by a single exchange. Thus $P(k)$ says that the chromatic number
+attains the clique bound $k+1$. Erd\H{o}s asked whether this ever
+happens for $k>2$ \cite{EP}. The question remains open.
+
+For a coloring $c$ witnessing $P(k)$, let $G\leq\operatorname{Sym}(X)$
+consist of the permutations $g$ for which $c(gB)=\gamma(c(B))$ for
+some permutation $\gamma$ of the colors and every $k$-set $B$.
+All colors occur, so $\gamma$ is unique. We count point permutations
+only. Complementation is not an extra generator of $G$.
+
+\begin{theorem}\label{main}
+If $k>2$ is the least solution, then every such coloring satisfies
+$|G|\le k^2$. In particular, if there is one solution at this
+first value, there are at least $(2k)!/k^2$ distinct color partitions
+on the labeled point set, even after forgetting color names.
+\end{theorem}
+
+The count follows by relabeling points and applying orbit-stabilizer.
+All copies counted this way are isomorphic.
+The distinction between a first solution and an arbitrary one matters.
+A prime-order element with $2s$ fixed points can force a
+coloring on those points. Minimality turns that observation into
+a bound on stabilizers. The proof also has to allow an element of
+odd prime order $p$ to fix exactly $p$ points. Treating every
+$p$-group as free away from its common fixed points would miss this case.
+
+For solvable $G$ we choose a large orbit of a normal $p$-subgroup.
+The stabilizer of a point on it acts on a vector space over
+$\mathbb F_p$. The main issue is a field automorphism that fixes
+a vector. In the critical range it must move whole orbits, which compensates
+for its contribution to the stabilizer. In the nonsolvable case,
+the kernel on colors and the largest normal subgroup of odd order
+give separate bounds on the two factors of $|G|$.
+
+We first prove a restriction that holds for every solution. It replaces
+the exhaustive exclusion of dihedral symmetry at $k=16$ in
+\cite[Section 7]{notes} by a uniform argument. It does not settle the
+separate local exact-cover problem studied there.
+
+\section{Completing a matching}
+
+Each $(k-1)$-set has $k+1$ extensions, pairwise adjacent. Each color
+class is therefore a Steiner system $S(k-1,k,2k)$, meaning that
+each $(k-1)$-set lies in exactly one block of the class. In any one
+such system $\mathcal B$ the number of blocks through a given $j$-set is
+\begin{equation}\label{lambda}
+ \lambda_j=\frac{1}{k+1}\binom{2k-j}{k-j}\qquad(0\le j<k).
+\end{equation}
+Indeed, count the $(k-1)$-sets through it, allowing $k-j$ per block.
+In particular $\lambda_{k-2}=(k+2)/2$, so $k$ is even.
+For $k\ge4$, integrality of $\lambda_{k-3}=(k+3)(k+2)/6$
+also gives $n\not\equiv1\pmod3$.
+
+Every block has its complement in the system. For any $k$-set $B$,
+inclusion-exclusion gives
+\[
+ [B^c\in\mathcal B]=\sum_{j<k}(-1)^j\binom kj\lambda_j+[B\in\mathcal B].
+\]
+Interchanging $B$ and $B^c$ shows that the sum vanishes. Consequently
+two blocks cannot meet in one point, since one would then share
+$k-1$ points with the complement of the other.
+
+\begin{lemma}[Matching identity, {\cite[Proposition 12.3]{notes}}]\label{match}
+Fix any perfect matching on $X$. Let $T$ count blocks meeting each pair
+once and $I$ count blocks that are unions of pairs. For $h=k/2$,
+\[
+ (k+1)\bigl(T-(-1)^h I\bigr)=2^k-(-1)^h\binom{k}{h}.
+\]
+\end{lemma}
+\begin{proof}
+Give each $k$-set $B$ weight $[B\in\mathcal B]-1/(k+1)$.
+Let $a_j$ be the total weight of sets meeting exactly $j$ pairs in
+one point. The weights through each $(k-1)$-set sum to zero.
+Sum these equations over $(k-1)$-sets with $j$ singletons, $j$ odd.
+Deleting a singleton decreases the count by one, and deleting from
+a full pair increases it by one. Hence
+\[
+ (j+1)a_{j+1}+(k-j+1)a_{j-1}=0.
+\]
+The successive ratios multiply to $(-1)^h$ because both products
+of even factors are $2\cdot4\cdots k$. Thus $a_k=(-1)^h a_0$,
+which is the identity.
+\end{proof}
+
+\begin{theorem}\label{two}
+For even $k\ge4$, no automorphism of order two of a single
+$S(k-1,k,2k)$ fixes exactly two points.
+\end{theorem}
+\begin{proof}
+Pair the two fixed points $x,y$ and keep the transpositions as the
+other pairs. A transversal and its image meet in exactly one point,
+the chosen fixed point. Thus $T=0$.
+
+In fact $I=\binom{k}{h}$. Take $h-1$ transpositions and $x$.
+The unique completing point must be fixed, hence is $y$. This
+accounts for all unions containing the new pair, and complementation
+accounts for the rest. Lemma~\ref{match} now gives
+\[
+ 0=2^k+(-1)^h k\binom{k}{h}.
+\]
+For $k=4$ the central coefficient times $k$ exceeds $2^k$.
+When $k$ increases by two the ratio $k\binom{k}{k/2}/2^k$
+is multiplied by $(k+1)/k$. Neither sign permits equality.
+\end{proof}
+
+\begin{theorem}\label{inv}
+For any coloring with $P(k)$, $k\ge4$, every involution in $G$
+is fixed-point-free and fixes every color. If $4\mid k$, then $|G|$
+is odd. Otherwise its Sylow $2$-subgroups have order at most four.
+\end{theorem}
+\begin{proof}
+Suppose an involution has $e$ fixed points and $a>0$ transpositions.
+On an invariant $(k+1)$-set, deletion identifies the action on the
+points of the set with the action on colors. If $e\ge4$, the possible
+numbers of transpositions in such a set run from
+$\max(0,k/2+1-e/2)$ to $\min(a,k/2)$. These endpoints differ
+since $a=k-e/2\ge1$ and $k/2\ge2$. The two choices give different
+numbers of fixed colors. The case $e=2$ contradicts
+Theorem~\ref{two} applied to a fixed color, which exists since $k+1$ is odd.
+
+Now $e=0$. Every union of pairs is invariant, and each transversal
+maps to its complement. Both have fixed colors. A moved color
+would give $T=I=0$, contrary to Lemma~\ref{match}.
+Fix $h-1$ pairs. Completing them by two more points gives, in each
+color, an invariant perfect matching of the remaining $k+2$ points.
+If $h$ is even, each such matching has an odd number $h+1$ of edges
+and must contain a transposition. There are only $h+1$ transpositions
+for $k+1$ disjoint matchings. Finally every $2$-subgroup acts freely
+since a nontrivial point stabilizer would contain an involution.
+Its order divides $2k$, whose $2$-part is four when $h$ is odd.
+\end{proof}
+
+For $k\ge4$ with $k+1$ prime, a subgroup of order $k+1$ moves exactly one
+orbit of that size. An involution normalizing it would preserve the
+orbit and fix a point there. This rules out the dihedral group of
+order $2(k+1)$ for every such $k\ge4$.
+
+\section{Fixed points and prime powers}
+
+From here through the proof of Theorem~\ref{main} assume minimality.
+\begin{lemma}\label{prime}
+An element of prime order $p$ fixes at most $p$ points. If the
+number of fixed points is even it belongs to $\{0,2,4\}$.
+\end{lemma}
+\begin{proof}
+By Theorem~\ref{inv} take $p$ odd. Write $n=mp+e$ with $m$ cycles
+and $e$ fixed points. If a union $U$ of cycles has size $k-s$
+with $0<s<e$, the fixed colors are in bijection both with the
+$s+1$ fixed points of an invariant $(k+1)$-set obtained by adjoining
+$s+1$ fixed points to $U$, and with the $e-s+1$ fixed choices
+extending $U$ together with $s-1$ fixed points. Thus $e=2s$.
+Coloring $s$-sets of the fixed points by adjoining $U$ gives $P(s)$.
+
+For positive even $e$ take half the cycles. Minimality gives $e\le4$,
+and $e=4$ is impossible for $p=3$ since $n\not\equiv1\pmod3$.
+For odd $e>p$ take $(m+1)/2$ cycles. This gives $s=(e-p)/2$,
+contradicting $e=2s$.
+\end{proof}
+
+An action is free if point stabilizers are trivial, and regular
+if it is also transitive. We write $B_x$ for the stabilizer of $x$
+in $B$. Write $F(B)$ for the Fitting
+subgroup of a finite group $B$, the product of its largest normal
+$p$-subgroups $O_p(B)$. For solvable $B$, $C_B(F(B))\le F(B)$.
+Indeed, otherwise the normal subgroup $C_B(F(B))/Z(F(B))$
+contains a nontrivial abelian normal subgroup of $B/Z(F(B))$,
+by taking its last nontrivial derived term. Its preimage is nilpotent
+of class at most two and normal in $B$, a contradiction.
+
+\begin{lemma}\label{orbit}
+Let $P\le G$ be a nontrivial $p$-group with largest orbit of size
+$L$. On an orbit of size greater than $p$ the point stabilizer
+has order at most $p$. If it is nontrivial then $|P/P'|\le p^2$.
+Every prime dividing $|\Aut(P)|$ is at most $L$.
+\end{lemma}
+\begin{proof}
+Let $B=P_x$ on such an orbit and suppose $B\ne1$. A central subgroup
+$Z$ of order $p$ acts freely there, since otherwise it fixes the
+whole orbit. Each order-$p$ element of $B$ fixes exactly $Zx$
+by Lemma~\ref{prime}. Thus $N_P(B)=B\times Z$ by orbit-stabilizer
+on $Zx$ (the normalizer sends $x$ into $Zx$).
+This normalizer is proper. By the normalizer condition for $p$-groups
+there is an element $u$ normalizing $B\times Z$ but not $B$.
+If $B\cap uBu^{-1}$ contained an element of order $p$, it would
+fix $ux$, forcing $ux\in Zx$ and $uBu^{-1}=B$.
+Thus $|B|^2\le p|B|$. For a generator $b$ of $B$ we have
+$|C_P(b)|=p^2$, so the conjugacy class contained in $bP'$ has
+size $|P|/p^2$. This gives the second assertion.
+
+Write $L=p^a$. If $a\ge2$, the dimension of $P/\Phi(P)$ over
+$\mathbb F_p$ is at most $a$, by the preceding argument or $|P|=L$.
+Here $\Phi(P)$ is the intersection of the maximal subgroups.
+The kernel on this quotient is a $p$-group because it acts freely on the
+lifts of a basis, since each lift generates $P$, and the number of
+lifts is a power of $p$. The prime factors of $|\GL_a(p)|$
+are at most $p^a$.
+
+If $L=p$, the group embeds in a product of cyclic groups of order
+$p$ via the actions on its orbits. Two distinct orbits of size $p$
+have kernels intersecting trivially by Lemma~\ref{prime}. Thus $P$
+has rank at most two. In rank two $p$ is odd by Theorem~\ref{inv},
+and every prime dividing $p+1$ is less than $p$.
+\end{proof}
+
+\begin{lemma}\label{short}
+Suppose $k=pm$ for an odd prime $p$ with $m+1<p$. Then
+$p^2\nmid |G|$.
+\end{lemma}
+\begin{proof}
+Each element of order $p$ fixes either $p$ points or none by
+Lemma~\ref{prime} and reduction modulo $p$.
+In the first case an invariant $(k+1)$-set containing one fixed
+point and $m$ cycles shows that exactly one color is fixed.
+In the second case take $m-1$ cycles. For each fixed color the number
+of blocks through their union is
+\begin{equation}\label{res}
+ \lambda_{k-p}=\frac{\binom{k+p}{p}}{k+1}\equiv m+1\pmod p,
+\end{equation}
+by comparing coefficients of $z^p$ in
+$(1+z)^{p(m+1)}\equiv(1+z^p)^{m+1}$. Noninvariant blocks of
+that color occur in multiples of $p$. There are only $m+1$
+invariant extensions, so again exactly one color is fixed
+(at least one since $k+1\equiv1\pmod p$).
+A subgroup of order $p^2$ would act on $pm+1<p^2$ colors.
+On any orbit it has a kernel of order at least $p$, since groups
+of order $p^2$ are abelian. Thus no orbit can have more than one
+color, and the trivial action is also impossible.
+\end{proof}
+
+\section{The solvable case}
+
+Suppose $G$ is solvable and nontrivial. Among the nontrivial
+$O_p(G)$ choose $P$ with largest orbit size $L=p^a$ as large as
+possible. By Lemma~\ref{orbit} no prime greater than $L$ divides
+$|G|$ since an element of that order would centralize $F(G)$ and hence
+belong to it. Take $x$ on a largest $P$-orbit $\Delta$ and put
+$H=G_x$. This stabilizer has odd order by Theorem~\ref{inv}.
+It suffices to show $|H|\le n/4$, except in one case where we
+also bound the size of the orbit of $x$.
+
+\subsection*{Orbits of prime size}
+Suppose $L=p$. On $\Delta$, $H$ normalizes the regular cyclic
+group of translations, so its image has order dividing $p-1$.
+The kernel is a $p$-group by Lemma~\ref{prime}. Every $p$-element
+centralizes the other factors of $F(G)$ by maximality and
+Lemma~\ref{orbit}. If $|P|=p$ it centralizes $P$ as well, so belongs
+to $F(G)$ and hence to $P$. Then the kernel is trivial.
+Since $p\le k+1$ we get $|H|\le (p-1)/2\le n/4$ for odd $p$,
+and $H=1$ for $p=2$. Indeed an element of prime order greater
+than $k+1$ would fix every color but move a consecutive segment
+of $k$ points to an adjacent set.
+
+Otherwise $P$ is elementary abelian of order $p^2$, $p$ odd.
+Its orbits all have size $p$, since an orbit of size $p$ already
+uses up the fixed points of its kernel. The $t=n/p$ kernels are
+distinct lines in $P$, and $4\mid t$ since $4\mid n$.
+Thus $4\le t\le p+1$. If $p=3$, this gives $k=6$, impossible
+as Kramer and Mesner \cite{KM} showed that at most two $S(5,6,12)$ can be
+pairwise disjoint. For $p\ge5$ we have $t/2+1<p$, contradicting
+Lemma~\ref{short}.
+
+\subsection*{Larger orbits}
+Now $L=p^a$ with $a\ge2$. Each Sylow $p$-subgroup $S$ of $H$
+has order at most $p$. Indeed, if it is nontrivial, a central
+element of order $p$ fixes exactly $p$ points of $\Delta$ by
+congruence modulo $p$ and Lemma~\ref{prime}. The set is $S$-invariant
+and contains $x$, so $S$ fixes it pointwise. It acts freely on
+the remaining $L-p$ points of $\Delta$, which proves the bound.
+
+If $p=2$, then $L=4$ and $H$ has order at most three
+since its action on $\Delta$ is faithful by the prime bound $L$,
+and it fixes $x$. Here $k\equiv2\pmod4$, so $n\ge12$ and we
+are done. Henceforth $p$ is odd.
+
+Suppose first $D=O_p(H)\ne1$. We claim that every prime divisor
+of $|H|$ is at most $p$. Write $B=P_x$. If $B\ne1$, then $B=D$
+by normality in $H$. Lemma~\ref{orbit} gives $|P/P'|\le p^2$,
+so no prime greater than $p$ divides $|\Aut(P)|$. Any element centralizing
+$P$ in $H$ fixes $\Delta$ pointwise, hence is the identity by
+Lemma~\ref{prime} and the bound $L$ on prime divisors of $|G|$.
+
+If $B=1$, identify $\Delta$ with $P$ by $u\mapsto ux$. The
+action of $H$ is by conjugation and is faithful by the same argument.
+For a generator $d$ of $D$ we have $|C_P(d)|=p$. The $|P|/p$
+distinct commutators $u^{-1}d(u)$ lie in the subgroup $[P,D]$.
+On $V=P/\Phi(P)$ this implies that $(d-1)V$ has codimension
+at most one. Since $d$ is unipotent, it has a single Jordan block.
+An element of prime order $r>p$ in $H$ centralizes $d$ because
+$|\Aut(D)|=p-1$. It preserves the full flag of kernels of
+$(d-1)^j$, so on $V$ it lies in a triangular group whose order
+has no prime divisor greater than $p$. The kernel on $V$ in
+$\Aut(P)$ is a $p$-group as above. This proves the claim.
+
+The $p$ fixed points of $D$ in $\Delta$ carry an action of $H$
+by multipliers. For $B=1$ they are the group $C_P(d)$, and
+for $B=D$ they identify with $N_P(B)/B$ via $uB\mapsto ux$.
+In either case any prime-order element in the kernel must have
+order at least $p$ by Lemma~\ref{prime}. Thus $|H|$ divides $p(p-1)$ and is odd, so
+$|H|\le p(p-1)/2$. If $n<2p(p-1)$, the subgroup $P$ has
+order divisible by $p^2$, and $p\mid n$ since $D$ fixes exactly
+$p$ points. This contradicts Lemma~\ref{short} with $m=k/p$.
+Hence $|H|\le n/4$.
+
+\subsection*{A cyclic subgroup of the stabilizer}
+We are left with $H\ne1$ and $O_p(H)=1$. Then $B=1$ and
+$A=F(H)$ is a nontrivial $p'$-group. It acts faithfully on
+$V=P/\Phi(P)$, since $H$ acts faithfully on $P$ and the kernel
+on $V$ is a $p$-group. For an element $b$ of prime order $r$
+in $A$, every fixed coset in $V$ contains a fixed representative
+because its size is a power of $p$ and $r\ne p$. Thus
+\begin{equation}\label{small}
+ |C_V(b)|\le |C_P(b)|\le r.
+\end{equation}
+The same holds for any element of prime order different from $p$
+in $H$.
+
+Choose an irreducible $A$-constituent $W$ of $V$ of largest size
+$Q=p^d$. Maschke's theorem gives a direct sum decomposition.
+The action on $W$ is faithful. Otherwise a prime-order element in
+its kernel has order $r\ge Q$ by \eqref{small} and cannot move a
+nonzero vector in any summand since each has at most $Q-1$ nonzero vectors.
+
+In fact $A$ is cyclic. To see this directly, take a central element
+$b$ of order $r$ in a Sylow $r$-subgroup of $A$. It is central
+in $A$ by nilpotence. Its fixed space in $W$ is zero by irreducibility.
+If an independent element $b'$ of order $r$ commutes with $b$,
+simultaneous diagonalization over a splitting field gives a common
+eigenvector on which some nonidentity $u\in\langle b,b'\rangle$
+acts trivially. Then $C_W(u)$ is nonzero already over $\mathbb F_p$
+and is stable under $b$. It has at most $r$ elements by \eqref{small},
+so $b$ fixes it pointwise, a contradiction. Each Sylow subgroup
+therefore has a unique subgroup of prime order.
+
+For completeness, an odd $r$-group with this property is cyclic.
+Induct on its order and take a maximal subgroup $\langle z\rangle$
+of order $r^m$, cyclic by induction. We may assume $m\ge1$.
+For $y$ outside it, conjugation sends $z$ to $z^a$ with
+$a^r\equiv1\bmod r^m$, whence $a\equiv1\bmod r^{m-1}$ by
+the binomial expansion (first reduce modulo $r$).
+Since $r$ is odd, $\sum_{i=0}^{r-1}a^i\equiv r\bmod r^m$.
+If $y^r$ generates $\langle z\rangle$, we are done. Otherwise
+$y^r=z^{rj}$ and $(yz^{-j})^r=1$, producing a second subgroup
+of order $r$. This proves cyclicity, and the Sylow factors of $A$
+have coprime orders.
+
+\subsection*{The field automorphisms}
+A generator of $A$ acts on $W$ as multiplication by an element
+$\alpha$ generating $\mathbb F_Q$ over $\mathbb F_p$, by the
+irreducible polynomial description of cyclic modules.
+In particular $|A|\mid Q-1$. Let $u$ count the distinct isomorphism
+types in the $H$-orbit of $W$. Their total dimension is at least
+$ud$, so $Q^u\le L$. An element stabilizing the type sends
+$\alpha$ to a Frobenius conjugate, with at most $d$ choices.
+These choices form a subgroup of the cyclic Galois group. The
+kernel of conjugation on $A$ is $A$ itself by the Fitting
+centralizer property. Thus
+\[
+ |H|\mid (Q-1)du,\qquad |H|\le (Q-1)du/2
+\]
+by odd order. If $u\ge2$, then $2du\le Q^{u-1}$ since
+$4d\le Q$ and $u\le2^{u-1}$. Here $4d\le3^d$ for $d\ge2$,
+and $Q=3$ is excluded by $1<|A|\mid Q-1$ and odd order.
+This gives $|H|\le L/4$. For $u=1$ and $Q^2\le L$ the same
+bound follows from $2d\le Q$.
+
+Suppose $Q^2>L$. Then $W$ occurs once and is $H$-invariant.
+The action of $H$ on it is faithful since an element acting trivially
+centralizes $A$ by faithfulness of $W$ on $A$, and lies in $A$.
+Each element of $H$ acts on $W$ as $z\mapsto c z^{p^j}$ since after removing
+the Frobenius action it commutes with all multiplications by
+$\mathbb F_Q$.
+
+If $H$ acts freely on $W\setminus\{0\}$, its odd order divides
+$(Q-1)/2$. The only way to have $|H|>n/4$ is
+$|H|=(Q-1)/2$ and $n<2(Q-1)$. Then $L=Q$, so $P=V=W$ is
+elementary abelian. Its nonzero vectors form two $H$-orbits,
+interchanged by negation since $H$ has odd order. Consequently
+every nonidentity element of $P$ fixes the same number $f$ of
+colors because conjugation and inversion preserve this number.
+The number of $P$-orbits on colors is
+$f+(k+1-f)/Q$. Since $k+1<Q$, integrality forces $f=k+1$.
+But the kernel on colors acts freely on points, as proved in
+Section~\ref{non}, and $Q$ cannot divide the even number $n$
+between $Q$ and $2Q$.
+
+\subsection*{A field automorphism fixing a vector}
+Now suppose some element $b$ of prime order $r$ fixes a nonzero vector.
+Choosing that vector as the unit in the field model makes $b$
+a pure field automorphism, so $r\mid d$ and it fixes $p^{d/r}$ vectors.
+
+We claim $p^{d/r}\le r$. For $r\ne p$ this is \eqref{small}.
+For $r=p$, $C_P(b)$ has order $p$ by counting fixed points on $\Delta$ as above. The commutator argument used for $D$ shows
+that $b$ has a single Jordan block on $V$. Its fixed space on
+$W$ thus has dimension one, giving $d=p$.
+
+It follows that $r$ is the largest prime divisor of $d$, occurring
+once, since $d/r<r$. Applying this to every prime-order element fixing a nonzero vector shows that all Sylow subgroups of $H$ for primes
+other than $r$ act freely on $W\setminus\{0\}$. Their orders divide
+$Q-1$. Moreover $r\nmid Q-1$ since $Q\equiv p^{d/r}\pmod r$
+and $1<p^{d/r}\le r$. Since $|H|$ is odd and divides $d(Q-1)$ we get
+\begin{equation}\label{last}
+ |H|\le r(Q-1)/2.
+\end{equation}
+We need only treat $n<2rQ$. The rank of $P/\Phi(P)$ is at least
+$d\ge r\ge3$, so Lemma~\ref{orbit} makes all orbits of size
+greater than $p$ regular. There are at most $p$ other points.
+Indeed two orbits of size $p$, or one such orbit and a singleton,
+would have a nontrivial common kernel in $P$ by the index bound.
+There are at most $p$ singletons by Lemma~\ref{prime}.
+Write $n=tL+e$ with $1\le t<2r$ regular orbits and
+$0\le e\le p$ exceptional points.
+
+We claim that $b$ moves a regular orbit. Suppose it preserves
+all of them. If $r>p$, it fixes the exceptional points. On each regular orbit
+it fixes a point since $r\nmid L$, hence exactly $|C_P(b)|$
+points by using that point as origin. This number is odd and at
+least $p$ by the lifting argument. Thus $b$ fixes an even number
+of points, at least $tp+e$. This exceeds four since for $p=3,t=1$
+one would need $e=1$ to avoid this conclusion, contrary to
+$n\not\equiv1\pmod3$. This contradicts Lemma~\ref{prime}.
+
+If $r=p$, then $Q=p^p$ and $L<2pQ$, leaving $L=Q$ or $pQ$.
+In the latter case $V=W$ since $b$ has a single Jordan block of
+size at most $p$, and $|\Phi(P)|=p$. This subgroup is central
+in $P$ since its automorphism group has order $p-1$. The commutator gives an alternating form on $V$ with
+values in $\Phi(P)$. Its radical is nonzero by odd dimension
+and $A$-invariant, hence all of $V$. Thus $P$ is abelian.
+The $p$th power map $V\to\Phi(P)$ then has a nonzero $A$-invariant
+kernel and is zero, making $P$ elementary abelian, contrary to
+$|\Phi(P)|=p$.
+Therefore $P=V=W$ is elementary abelian of order $L=Q$.
+On each preserved regular orbit $b$ acts as
+$z\mapsto Mz+v$, where $M$ has a single unipotent block of size $p$.
+Order $p$ gives
+\[
+ 0=(1+M+\cdots+M^{p-1})v=(M-1)^{p-1}v.
+\]
+The kernel of this last power is the image of $M-1$, so there
+are exactly $p$ fixed points on each orbit. Hence $t=1$ and
+there are no fixed exceptional points. As $n$ is even, $e$ is odd,
+so $e=p$. But $p^p+p\equiv2\pmod4$, contrary to $4\mid n$.
+This proves the claim.
+
+On the $t$ regular orbits, $b$ thus induces one $r$-cycle and
+fixes $\Delta$. Let $\ell$ be the size of the $G$-orbit of
+$\Delta$ in this action. If $\ell\le t/2$, then $|Gx|\le n/2$,
+and \eqref{last} gives $|H|<n/2$ since $t\ge r+1$. This suffices.
+
+Otherwise the orbit of $\Delta$ contains the $r$-cycle, since
+$t<2r$. On these $\ell$ letters the induced transitive action is
+primitive. A nontrivial block system would have fewer than $r$
+blocks of size less than $r$, forcing $b$ to fix every letter. A minimal normal
+subgroup of this solvable permutation group is elementary abelian,
+and transitive by primitivity, hence regular by commutativity.
+Identify the letters with this vector space taking $\Delta$ as
+origin. Then $b$ acts linearly. If $\ell=s^j$ for a prime $s$,
+its fixed space has size $s^i$ and $r=s^j-s^i$.
+As $r>\ell/2$, necessarily $i=0$ and $\ell=r+1$.
+This is a power of two dividing $|G|$, hence at most four.
+So $r=p=3$, $d=3$ and $Q=27$. Since $t\ge4$ and $tL<6Q$,
+we have $L=Q$. Each preserved regular orbit contributes three fixed
+points by the same affine calculation, so $t=4$. As $4\mid n$
+and $e\le3$, we get $n=108$. But for $k=54$,
+$\binom{59}{5}\equiv11\pmod{55}$ contradicts \eqref{lambda}.
+This finishes the solvable case.
+
+\section{The nonsolvable case}\label{non}
+
+Let $K$ be the kernel on colors. The following argument about
+$K$ applies to both cases of the theorem. We recall why it acts freely
+and its odd part is squarefree \cite[Section 2]{notes}.
+Take an element of odd prime order $p$ in $K$, with $m$ cycles
+of length $p$ and $e$ fixed points. If $e>0$ and $m$ is even,
+choose $m/2$ cycles, $e/2-1$ fixed points and one point of another
+cycle. If $m$ is odd, choose $(m-1)/2$ cycles, $(e+1)/2$ fixed
+points and a consecutive segment of length $(p-1)/2$ in another
+cycle. Each $k$-set so obtained is adjacent to its image.
+Thus $e=0$ and $k=pm'$ for some $m'$. Through $m'-1$ cycles
+there are only $m'+1$ invariant extensions to $k$-sets, so some
+color has none. The coefficient calculation in \eqref{res},
+valid for every $m'$, gives $p\mid m'+1$, hence
+$p^2\nmid k$. With Theorem~\ref{inv} this proves freeness and
+$|K|\mid n$, giving the assertion.
+
+Every involution lies in $K$. Thus $G/K$ has $2$-part at most
+two and is solvable by Feit--Thompson \cite{FT}. Indeed a group
+of order twice an odd number has an odd-order subgroup of index
+two by taking the sign in the regular action. The same argument
+applies to $G$ unless its Sylow $2$-subgroups have order four.
+If they are cyclic of order four, a generator acts by an odd number
+of $4$-cycles in the regular action, and we can apply the argument
+twice. Thus for nonsolvable $G$ they are Klein four groups.
+
+Let $R$ be the largest normal subgroup of odd order. The
+Gorenstein--Walter theorem \cite{GW} gives
+\[
+ \PSL_2(q)\le G/R\le {\rm P}\Gamma{\rm L}_2(q)
+\]
+for an odd prime power $q$. The alternative $A_7$ has $2$-part
+eight, and the alternative $G/R$ a $2$-group is solvable.
+Here $q\ge5$ and the simple subgroup is perfect. Its image in the
+solvable quotient $G/RK$ is trivial, so it lies in the
+image of $K$. Since the odd part of $|K|$ is squarefree, $q$
+is prime (the unipotent subgroup has order $q$). There are no
+field automorphisms. The overgroup
+$\operatorname{PGL}_2(q)$ has twice the order of $\PSL_2(q)$,
+so $G/R=\PSL_2(q)$.
+
+Let $D$ be the last term of the derived series of $G$ after it
+stabilizes. It is perfect, contained in $K$, and maps onto $G/R$.
+The group $N=D\cap R$ is solvable of squarefree order. A perfect
+group acting on such a group acts trivially. Indeed, the last nontrivial
+derived term is cyclic and characteristic, so is fixed pointwise.
+Induction gives trivial action on the quotient by that term.
+Automorphisms trivial on both embed in a product of copies of the
+abelian term by recording the factors by which they change each
+element. Thus $D$ centralizes $N$.
+For each $y\in R$, the map $d\mapsto d^{-1}y^{-1}dy$ from
+$D$ to $N$ is now a homomorphism, since $[D,R]\le N\le Z(D)$.
+Perfection makes it trivial, so $R$ centralizes $D$.
+
+A prime-order element of $R$ has a fixed set that is a union of
+free $D$-orbits, hence of even size and therefore empty by
+Lemma~\ref{prime} and $|D|>4$. Thus $|R|$ divides $n$ and,
+being odd, is at most $n/4$. We also have $|G/R|\le |K|\le n$.
+Multiplication gives $|G|\le n^2/4$ and completes Theorem~\ref{main}.
+
+\section{Two applications}
+
+\begin{proposition}
+For $k=16$, $|G|\in\{1,3,5,7,15,17,21\}$.
+\end{proposition}
+\begin{proof}
+We recall the prime-order calculation \cite[Section 6]{notes}.
+By Theorem~\ref{inv} the order is odd. For prime order $q$ write
+$a$ for the number of $q$-cycles and $f$ for the number of fixed
+colors. No prime greater than $17$ occurs since it would fix every color
+and a consecutive segment of length $16$ would be adjacent to its
+image. For each $q\le17$ test $1\le a\le\lfloor32/q\rfloor$.
+Every integer $0\le j\le a$ with $0\le17-jq\le32-aq$ gives $f=17-jq$
+by deletion. For example, at $q=7$ and $a=3$, both $j=1$ and $j=2$ fit,
+forcing two values for $f$. The survivors are
+\[
+\begin{array}{c|rrrrrr}
+q&3&5&7&11&13&17\\ \hline
+a&10&6&4&2&2&1\\
+f&2&2&3&6&4&0
+\end{array}
+\]
+For $q=11,13$ take $16-q$ fixed points. There are two invariant
+extensions to $16$-sets. But each fixed color requires at least
+$\lambda_{16-q}\bmod q$ of them, respectively $4$ and $7$ by
+\eqref{lambda}. Thus only $3,5,7,17$ remain, acting faithfully
+on colors. For each such $q$, an element of order $q^2$ would
+have a $q$th power moving a multiple of $q^2$ colors, and an
+elementary abelian subgroup of order $q^2$ would have
+$(17+(q^2-1)f)/q^2$ orbits on colors. Neither test passes.
+
+If $17\mid |G|$, orient the pairs of colors equivariantly by
+choosing an orientation on each orbit representative. Odd order
+prevents an edge reversal. Transitivity makes each outdegree eight.
+An element of order five fixing a color would fix at least three
+of its outneighbors, contradicting $f=2$. Thus the number of
+Sylow $17$-subgroups divides $21$ and is $1$ modulo $17$, so is
+one. Its centralizer on colors is cyclic of order $17$, and its
+automorphism group has order $16$, giving $|G|=17$.
+
+Otherwise $|G|\mid105$. If both five and seven divide the order,
+one of their Sylow subgroups is normal since the alternative requires
+$15\cdot6+21\cdot4$ nonidentity elements. Since neither prime
+divides the other minus one, these subgroups commute. An element
+of order five would preserve the four fixed points of one of
+order seven and fix them individually, contradicting its two
+fixed points on $X$.
+\end{proof}
+
+\begin{proposition}
+For $k=18$ a symmetry consisting of twelve $3$-cycles cannot fix
+seven colors.
+\end{proposition}
+\begin{proof}
+Take five cycles. Each fixed color occurs on $\lambda_{15}=70$
+blocks through them. As $70\equiv1\pmod3$, each needs an invariant
+block. The seven possible sixth cycles therefore give all seven
+colors. Color each six-set of cycle labels by the color on the
+union of the complementary six cycles. Every seven-set sees all
+seven colors, since its complement has five labels. This gives
+$P(6)$, contrary to the bound of two mutually disjoint
+$S(5,6,12)$ in \cite{KM}.
+\end{proof}
+
+\section*{Verification and scope}
+The companion Lean proofs extend \cite{notes}. The following names
+are in the namespace \lean{Erdos835}.
+\begin{itemize}\raggedright
+\item \lean{steiner_no_two_fixed} proves Theorem~\ref{two} for a
+single design. For even $k\ge6$, \lean{involution_fpf_even}
+excludes fixed points and \lean{no_involution_normalizing_even}
+gives the normalizer obstruction when $k+1$ is prime.
+For $4\mid k$, $k\ge 6$, \lean{symmetry_odd_order_mod_four}
+excludes even element orders.
+\item \lean{fixed_points_property} gives the smaller coloring.
+For even $k\ge6$, \lean{minimal_fixed_bound} proves Lemma~\ref{prime}.
+\item \lean{prime_types_k16'} supplies the prime-order input at
+$16$. At $18$, \lean{seven_fixed_descent} proves the implication
+to $P(6)$, leaving \cite{KM} external.
+\end{itemize}
+The group bounds are paper proofs. They leave asymmetric colorings
+entirely open. OpenAI Codex assisted with the research, writing and
+formalization.
+
+\begin{thebibliography}{9}
+\bibitem{EP} T.~F. Bloom, \emph{Erd\H{o}s problem 835},
+\url{https://www.erdosproblems.com/835}.
+\bibitem{FT} W. Feit and J.~G. Thompson, \emph{Solvability of groups of
+odd order}, Pacific J. Math. \textbf{13} (1963), 775--1029.
+\bibitem{GW} D. Gorenstein and J.~H. Walter, \emph{The characterization
+of finite groups with dihedral Sylow $2$-subgroups}, I--III, J. Algebra
+\textbf{2} (1965), 85--151, 218--270, 354--393.
+\bibitem{KM} E.~S. Kramer and D.~M. Mesner, \emph{Intersections among
+Steiner systems}, J. Combin. Theory Ser. A \textbf{16} (1974), 273--285.
+\bibitem{notes} Á. Lidón Murcia, \emph{Erd\H{o}s 835, research notes
+and Lean proofs}, \lean{problems/erdos_0835}, revision \lean{1202451}
+of \url{https://github.com/userfypp/lean-proofs}.
+\end{thebibliography}
+\end{document}
